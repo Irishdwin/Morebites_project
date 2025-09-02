@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoreBites Admin Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="../../Css/admin_dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>MoreBites</h2>
+                <p>Macanhan, CDO</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection('overview')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('kitchen')">
+                        <i class="fas fa-utensils"></i>
+                        Kitchen
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('delivery')">
+                        <i class="fas fa-truck"></i>
+                        Delivery
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('customers')">
+                        <i class="fas fa-users"></i>
+                        Customers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('products')">
+                        <i class="fas fa-pizza-slice"></i>
+                        Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('riders')">
+                        <i class="fas fa-motorcycle"></i>
+                        Riders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('payments')">
+                        <i class="fas fa-credit-card"></i>
+                        Payments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        Reports
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count">3</span>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">47</div>
+                                <div class="stat-label">Total Orders Today</div>
+                            </div>
+                            <div class="stat-icon orders">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">₱15,420</div>
+                                <div class="stat-label">Today's Revenue</div>
+                            </div>
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-peso-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">Orders in Kitchen</div>
+                            </div>
+                            <div class="stat-icon kitchen">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">Out for Delivery</div>
+                            </div>
+                            <div class="stat-icon delivery">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Orders</h3>
+                        <button class="btn btn-primary" onclick="showSection('orders')">
+                            View All Orders
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Time</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#001</td>
+                                        <td>Juan Santos</td>
+                                        <td>2:30 PM</td>
+                                        <td>₱450.00</td>
+                                        <td><span class="status-badge status-pending">Pending</span></td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(1)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-success btn-sm" onclick="sendToKitchen(1)">
+                                                    Kitchen
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#002</td>
+                                        <td>Maria Garcia</td>
+                                        <td>2:15 PM</td>
+                                        <td>₱275.00</td>
+                                        <td><span class="status-badge status-kitchen">In Kitchen</span></td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(2)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#003</td>
+                                        <td>Pedro Cruz</td>
+                                        <td>1:45 PM</td>
+                                        <td>₱520.00</td>
+                                        <td><span class="status-badge status-delivery">Out for Delivery</span></td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(3)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Order Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            New Order
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search orders...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select class="filter-select">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="kitchen">In Kitchen</option>
+                                <option value="ready">Ready</option>
+                                <option value="delivery">Out for Delivery</option>
+                                <option value="delivered">Delivered</option>
+                            </select>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Phone</th>
+                                        <th>Address</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Rider</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#001</td>
+                                        <td>Juan Santos</td>
+                                        <td>09123456789</td>
+                                        <td>Brgy. Macasandig, CDO</td>
+                                        <td>₱450.00</td>
+                                        <td><span class="status-badge status-pending">Pending</span></td>
+                                        <td>-</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(1)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-success btn-sm" onclick="sendToKitchen(1)">
+                                                    Kitchen
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#002</td>
+                                        <td>Maria Garcia</td>
+                                        <td>09987654321</td>
+                                        <td>Brgy. Carmen, CDO</td>
+                                        <td>₱275.00</td>
+                                        <td><span class="status-badge status-kitchen">In Kitchen</span></td>
+                                        <td>-</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(2)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm" onclick="markReady(2)">
+                                                    Ready
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#003</td>
+                                        <td>Pedro Cruz</td>
+                                        <td>09456789123</td>
+                                        <td>Brgy. Nazareth, CDO</td>
+                                        <td>₱520.00</td>
+                                        <td><span class="status-badge status-delivery">Out for Delivery</span></td>
+                                        <td>Mike Rider</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="viewOrder(3)">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-success btn-sm" onclick="markDelivered(3)">
+                                                    Delivered
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kitchen Section -->
+            <section id="kitchen" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Kitchen Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Products</th>
+                                        <th>Chef</th>
+                                        <th>Status</th>
+                                        <th>Time</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#002</td>
+                                        <td>Maria Garcia</td>
+                                        <td>Margherita Pizza (Medium)</td>
+                                        <td>Chef Mario</td>
+                                        <td><span class="status-badge status-kitchen">Preparing</span></td>
+                                        <td>15 mins ago</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="markReady(2)">
+                                                Mark Ready
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#004</td>
+                                        <td>Ana Reyes</td>
+                                        <td>Hawaiian Pizza (Large), Garlic Bread</td>
+                                        <td>Chef Luigi</td>
+                                        <td><span class="status-badge status-kitchen">Preparing</span></td>
+                                        <td>8 mins ago</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="markReady(4)">
+                                                Mark Ready
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Delivery Section -->
+            <section id="delivery" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Delivery Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Address</th>
+                                        <th>Rider</th>
+                                        <th>Status</th>
+                                        <th>Contact</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#003</td>
+                                        <td>Pedro Cruz</td>
+                                        <td>Brgy. Nazareth, CDO</td>
+                                        <td>Mike Rider</td>
+                                        <td><span class="status-badge status-delivery">On Route</span></td>
+                                        <td>09111222333</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm" onclick="trackOrder(3)">
+                                                    Track
+                                                </button>
+                                                <button class="btn btn-success btn-sm" onclick="markDelivered(3)">
+                                                    Delivered
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#005</td>
+                                        <td>Carlos Mendez</td>
+                                        <td>Brgy. Kauswagan, CDO</td>
+                                        <td>John Driver</td>
+                                        <td><span class="status-badge status-ready">Ready for Pickup</span></td>
+                                        <td>09444555666</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-warning btn-sm" onclick="assignDelivery(5)">
+                                                    Dispatch
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Available Riders</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Rider Name</th>
+                                        <th>Contact</th>
+                                        <th>Status</th>
+                                        <th>Current Order</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Mike Rider</td>
+                                        <td>09111222333</td>
+                                        <td><span class="status-badge status-delivery">Delivering</span></td>
+                                        <td>#003</td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm">
+                                                Contact
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>John Driver</td>
+                                        <td>09444555666</td>
+                                        <td><span class="status-badge status-ready">Available</span></td>
+                                        <td>-</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="assignRider('John Driver')">
+                                                Assign
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Carlo Biker</td>
+                                        <td>09777888999</td>
+                                        <td><span class="status-badge status-ready">Available</span></td>
+                                        <td>-</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="assignRider('Carlo Biker')">
+                                                Assign
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customers" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Customer Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Add Customer
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search customers...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                        <th>Address</th>
+                                        <th>Total Orders</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#C001</td>
+                                        <td>Juan Santos</td>
+                                        <td>09123456789</td>
+                                        <td>juan.santos@email.com</td>
+                                        <td>Brgy. Macasandig, CDO</td>
+                                        <td>15</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#C002</td>
+                                        <td>Maria Garcia</td>
+                                        <td>09987654321</td>
+                                        <td>maria.garcia@email.com</td>
+                                        <td>Brgy. Carmen, CDO</td>
+                                        <td>8</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#C003</td>
+                                        <td>Pedro Cruz</td>
+                                        <td>09456789123</td>
+                                        <td>pedro.cruz@email.com</td>
+                                        <td>Brgy. Nazareth, CDO</td>
+                                        <td>12</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Product Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Add Product
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search products...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select class="filter-select">
+                                <option value="all">All Categories</option>
+                                <option value="pizza">Pizza</option>
+                                <option value="beverages">Beverages</option>
+                                <option value="sides">Sides</option>
+                            </select>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Size</th>
+                                        <th>Price</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#P001</td>
+                                        <td>Pepperoni Pizza</td>
+                                        <td>Pizza</td>
+                                        <td>Large</td>
+                                        <td>₱350.00</td>
+                                        <td>Classic pepperoni with mozzarella</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#P002</td>
+                                        <td>Margherita Pizza</td>
+                                        <td>Pizza</td>
+                                        <td>Medium</td>
+                                        <td>₱275.00</td>
+                                        <td>Fresh basil, mozzarella, tomato</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#P003</td>
+                                        <td>Coca Cola</td>
+                                        <td>Beverages</td>
+                                        <td>Regular</td>
+                                        <td>₱50.00</td>
+                                        <td>330ml can</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Riders Section -->
+            <section id="riders" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Rider Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Add Rider
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Rider ID</th>
+                                        <th>Name</th>
+                                        <th>Contact</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Current Order</th>
+                                        <th>Total Deliveries</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#R001</td>
+                                        <td>Mike Rider</td>
+                                        <td>09111222333</td>
+                                        <td>mike.rider@morebites.com</td>
+                                        <td><span class="status-badge status-delivery">Delivering</span></td>
+                                        <td>#003</td>
+                                        <td>156</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#R002</td>
+                                        <td>John Driver</td>
+                                        <td>09444555666</td>
+                                        <td>john.driver@morebites.com</td>
+                                        <td><span class="status-badge status-ready">Available</span></td>
+                                        <td>-</td>
+                                        <td>203</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#R003</td>
+                                        <td>Carlo Biker</td>
+                                        <td>09777888999</td>
+                                        <td>carlo.biker@morebites.com</td>
+                                        <td><span class="status-badge status-ready">Available</span></td>
+                                        <td>-</td>
+                                        <td>134</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payments Section -->
+            <section id="payments" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Payment Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-download"></i>
+                            Export Report
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search payments...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select class="filter-select">
+                                <option value="all">All Methods</option>
+                                <option value="cash">Cash</option>
+                                <option value="gcash">GCash</option>
+                                <option value="card">Credit Card</option>
+                            </select>
+                            <input type="date" class="filter-select">
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Method</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#PAY001</td>
+                                        <td>#001</td>
+                                        <td>Juan Santos</td>
+                                        <td>Cash on Delivery</td>
+                                        <td>₱450.00</td>
+                                        <td>2025-08-26 14:30</td>
+                                        <td><span class="status-badge status-pending">Pending</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#PAY002</td>
+                                        <td>#004</td>
+                                        <td>Ana Reyes</td>
+                                        <td>GCash</td>
+                                        <td>₱620.00</td>
+                                        <td>2025-08-26 13:15</td>
+                                        <td><span class="status-badge status-delivered">Confirmed</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#PAY003</td>
+                                        <td>#005</td>
+                                        <td>Carlos Mendez</td>
+                                        <td>Credit Card</td>
+                                        <td>₱380.00</td>
+                                        <td>2025-08-26 12:45</td>
+                                        <td><span class="status-badge status-delivered">Confirmed</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">₱45,230</div>
+                                <div class="stat-label">Weekly Revenue</div>
+                            </div>
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">287</div>
+                                <div class="stat-label">Orders This Week</div>
+                            </div>
+                            <div class="stat-icon orders">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">24 min</div>
+                                <div class="stat-label">Avg Delivery Time</div>
+                            </div>
+                            <div class="stat-icon delivery">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">4.8/5</div>
+                                <div class="stat-label">Customer Rating</div>
+                            </div>
+                            <div class="stat-icon kitchen">
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Generate Reports</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <select class="filter-select">
+                                <option value="daily">Daily Report</option>
+                                <option value="weekly">Weekly Report</option>
+                                <option value="monthly">Monthly Report</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <input type="date" class="filter-select">
+                            <input type="date" class="filter-select">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-chart-bar"></i>
+                                Generate
+                            </button>
+                            <button class="btn btn-success">
+                                <i class="fas fa-download"></i>
+                                Download PDF
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <h4>Quick Reports</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-pizza-slice"></i>
+                                    Best Selling Products
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-users"></i>
+                                    Customer Analysis
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-motorcycle"></i>
+                                    Rider Performance
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-clock"></i>
+                                    Peak Hours Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Order Details</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="order-details">
+                    <div class="detail-group">
+                        <span class="detail-label">Order ID:</span>
+                        <span id="modal-order-id">#001</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Customer:</span>
+                        <span id="modal-customer">Juan Santos</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Phone:</span>
+                        <span id="modal-phone">09123456789</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Address:</span>
+                        <span id="modal-address">Brgy. Macasandig, CDO</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Order Time:</span>
+                        <span id="modal-time">2:30 PM</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Status:</span>
+                        <span id="modal-status" class="status-badge status-pending">Pending</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Total Amount:</span>
+                        <span id="modal-total">₱450.00</span>
+                    </div>
+                    
+                    <div class="products-list">
+                        <h4>Ordered Items:</h4>
+                        <div id="modal-products">
+                            <div class="product-item">
+                                <div>
+                                    <strong>Pepperoni Pizza (Large)</strong><br>
+                                    <small>Quantity: 1</small>
+                                </div>
+                                <div>₱350.00</div>
+                            </div>
+                            <div class="product-item">
+                                <div>
+                                    <strong>Coke (Regular)</strong><br>
+                                    <small>Quantity: 2</small>
+                                </div>
+                                <div>₱100.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                        <button class="btn btn-success" onclick="sendToKitchen(1)">
+                            Send to Kitchen
+                        </button>
+                        <button class="btn btn-warning" onclick="assignToRider(1)">
+                            Assign Rider
+                        </button>
+                        <button class="btn btn-primary" onclick="printReceipt(1)">
+                            Print Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Remove active class from all nav links
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+        }
+
+        // Order Management Functions
+        function viewOrder(orderId) {
+            document.getElementById('orderModal').classList.add('active');
+            // Here you would populate the modal with actual order data
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        function sendToKitchen(orderId) {
+            if(confirm('Send order #' + orderId + ' to kitchen?')) {
+                alert('Order sent to kitchen successfully!');
+                // Here you would update the order status in your database
+            }
+        }
+
+        function markReady(orderId) {
+            if(confirm('Mark order #' + orderId + ' as ready for delivery?')) {
+                alert('Order marked as ready!');
+                // Here you would update the order status
+            }
+        }
+
+        function assignToRider(orderId) {
+            const rider = prompt('Assign to which rider?');
+            if(rider) {
+                alert('Order #' + orderId + ' assigned to ' + rider);
+                // Here you would assign the order to the rider
+            }
+        }
+
+        function assignRider(riderName) {
+            const orderId = prompt('Assign ' + riderName + ' to which order?');
+            if(orderId) {
+                alert(riderName + ' assigned to order #' + orderId);
+                // Here you would assign the rider to the order
+            }
+        }
+
+        function markDelivered(orderId) {
+            if(confirm('Mark order #' + orderId + ' as delivered?')) {
+                alert('Order marked as delivered!');
+                // Here you would update the order status
+            }
+        }
+
+        function trackOrder(orderId) {
+            alert('Tracking order #' + orderId + '\nStatus: On route to customer\nETA: 15 minutes');
+            // Here you would show real tracking information
+        }
+
+        function assignDelivery(orderId) {
+            const availableRiders = ['John Driver', 'Carlo Biker'];
+            const rider = prompt('Assign to rider:\n' + availableRiders.join('\n'));
+            if(rider && availableRiders.includes(rider)) {
+                alert('Order #' + orderId + ' assigned to ' + rider + ' for delivery');
+                // Here you would assign the delivery
+            }
+        }
+
+        function printReceipt(orderId) {
+            alert('Printing receipt for order #' + orderId);
+            // Here you would trigger the receipt printing
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target == modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Real-time updates simulation
+        setInterval(() => {
+            const notificationBell = document.querySelector('.notification-count');
+            const currentCount = parseInt(notificationBell.textContent);
+            
+            if(Math.random() > 0.95) { // 5% chance every second
+                notificationBell.textContent = currentCount + 1;
+                
+                // Show notification (you could implement a proper notification system)
+                const notifications = [
+                    'New order received',
+                    'Order ready for delivery',
+                    'Payment confirmed',
+                    'Rider available'
+                ];
+                
+                console.log(notifications[Math.floor(Math.random() * notifications.length)]);
+            }
+        }, 1000);
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('MoreBites Admin Dashboard loaded successfully');
+        });
+    </script>
+</body>
+</html>
