@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoreBites - Order Your Favorite Pizza</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="../../images/logo.jpeg" alt="MoreBites Logo">
+                    <h1>MoreBites</h1>
+                    <p>Delicious pizza delivered to your door</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCount" class="cart-count">0</span>
+                    </button>
+                    <div class="customer-info" id="customerInfo" style="display: none;">
+                        <i class="fas fa-user"></i>
+                        <span id="customerName">Guest</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Fresh, Hot Pizza Delivered Fast!</h2>
+                <p>Experience the best pizza in Macanhan, CDO with our quick delivery service</p>
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-clock"></i>
+                        <span>30 Min Delivery</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Fresh Ingredients</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-motorcycle"></i>
+                        <span>Hot Delivery</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <div class="container">
+            <h3><i class="fas fa-list"></i> Browse Categories</h3>
+            <div class="category-buttons" id="categoryButtons">
+                <button class="category-btn active" onclick="filterCategory('all')">
+                    <i class="fas fa-th-large"></i> All Items
+                </button>
+                <!-- Dynamic categories will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Search -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for pizza, beverages, or sides..." onkeyup="searchProducts()">
+                <button onclick="searchProducts()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products">
+        <div class="container">
+            <h3><i class="fas fa-pizza-slice"></i> Our Menu</h3>
+            <div id="productsGrid" class="products-grid">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading delicious menu...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart -->
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Your Order</h3>
+            <button class="close-cart" onclick="toggleCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-content">
+            <div id="cartItems" class="cart-items">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                    <p>Add some delicious items to get started!</p>
+                </div>
+            </div>
+            <div id="cartSummary" class="cart-summary" style="display: none;">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cartSubtotal">₱0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee:</span>
+                    <span id="deliveryFee">₱50.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span><strong>Total:</strong></span>
+                    <span id="cartTotal"><strong>₱0.00</strong></span>
+                </div>
+                <button class="btn btn-primary checkout-btn" onclick="showCheckoutForm()">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-credit-card"></i> Checkout</h3>
+                <span class="close" onclick="closeCheckoutModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="checkout-section">
+                        <h4><i class="fas fa-user"></i> Customer Information</h4>
+                        <div class="form-group">
+                            <label for="customerFullName">Full Name *</label>
+                            <input type="text" id="customerFullName" name="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Phone Number *</label>
+                            <input type="tel" id="customerPhone" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerEmail">Email (Optional)</label>
+                            <input type="email" id="customerEmail" name="email">
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <h4><i class="fas fa-map-marker-alt"></i> Delivery Information</h4>
+                        <div class="form-group">
+                            <label for="deliveryAddress">Complete Address *</label>
+                            <textarea id="deliveryAddress" name="address" rows="3" required 
+                                placeholder="Street, Barangay, City"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryInstructions">Delivery Instructions (Optional)</label>
+                            <textarea id="deliveryInstructions" name="instructions" rows="2" 
+                                placeholder="Landmark, gate color, special instructions..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <h4><i class="fas fa-credit-card"></i> Payment Method</h4>
+                        <div class="payment-methods">
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="cash" checked>
+                                <span class="radio-custom"></span>
+                                <i class="fas fa-money-bill-wave"></i>
+                                Cash on Delivery
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="gcash">
+                                <span class="radio-custom"></span>
+                                <i class="fab fa-google-pay"></i>
+                                GCash
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="paymaya">
+                                <span class="radio-custom"></span>
+                                <i class="fas fa-credit-card"></i>
+                                PayMaya
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="bank">
+                                <span class="radio-custom"></span>
+                                <i class="fas fa-university"></i>
+                                Bank Transfer
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="checkout-summary">
+                        <h4><i class="fas fa-receipt"></i> Order Summary</h4>
+                        <div id="checkoutItems"></div>
+                        <div class="checkout-total">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span id="checkoutSubtotal">₱0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Delivery Fee:</span>
+                                <span id="checkoutDeliveryFee">₱50.00</span>
+                            </div>
+                            <div class="total-row final-total">
+                                <span><strong>Total Amount:</strong></span>
+                                <span id="checkoutTotal"><strong>₱0.00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeCheckoutModal()">
+                            <i class="fas fa-arrow-left"></i> Back to Cart
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div id="orderConfirmationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle text-success"></i> Order Confirmed!</h3>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-content">
+                    <div class="success-animation">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4>Thank you for your order!</h4>
+                    <p>Your order has been received and is being processed.</p>
+                    <div class="order-info">
+                        <p><strong>Order ID:</strong> <span id="confirmationOrderId">#</span></p>
+                        <p><strong>Estimated Delivery:</strong> <span id="estimatedDelivery">30-45 minutes</span></p>
+                        <p><strong>Total Amount:</strong> <span id="confirmationTotal">₱0.00</span></p>
+                    </div>
+                    <div class="next-steps">
+                        <h5>What happens next?</h5>
+                        <div class="steps">
+                            <div class="step">
+                                <i class="fas fa-fire"></i>
+                                <span>Kitchen preparation</span>
+                            </div>
+                            <div class="step">
+                                <i class="fas fa-motorcycle"></i>
+                                <span>Out for delivery</span>
+                            </div>
+                            <div class="step">
+                                <i class="fas fa-home"></i>
+                                <span>Delivered to you</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-primary" onclick="closeOrderConfirmationModal()">
+                        <i class="fas fa-home"></i> Continue Shopping
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="viewOrderHistory()">
+                        <i class="fas fa-history"></i> View Orders
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-pizza-slice"></i> MoreBites</h4>
+                    <p>Serving the best pizza in Macanhan, CDO since 2024</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-map-marker-alt"></i> Location</h4>
+                    <p>Macanhan, Cagayan de Oro City</p>
+                    <p>Misamis Oriental, Philippines</p>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-phone"></i> Contact</h4>
+                    <p>Phone: +63 123 456 7890</p>
+                    <p>Email: orders@morebites.com</p>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-clock"></i> Hours</h4>
+                    <p>Monday - Sunday</p>
+                    <p>10:00 AM - 10:00 PM</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 MoreBites. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Overlay -->
+    <div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-pizza-slice fa-spin"></i>
+            <p>Processing your order...</p>
+        </div>
+    </div>
+</body>
+</html>

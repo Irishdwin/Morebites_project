@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History - MoreBites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Css/admin_dashboard.css">
+    <style>
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .order-id {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .order-date {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .order-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-preparing { background: #d1ecf1; color: #0c5460; }
+        .status-ready { background: #d4edda; color: #155724; }
+        .status-delivered { background: #cce5ff; color: #004085; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .order-items {
+            margin: 15px 0;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .order-total {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f1f3f4;
+        }
+        .order-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            padding: 10px 20px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .filter-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .search-box {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="../../images/logo.jpeg" alt="MoreBites Logo" style="height: 40px;">
+                    <h1>MoreBites</h1>
+                </div>
+                <nav class="nav">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="order_history.html" class="nav-link active">
+                        <i class="fas fa-history"></i> Order History
+                    </a>
+                    <a href="../login_signup/signup.html" class="nav-link" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Order History</h2>
+                <p>Track all your past and current orders</p>
+            </div>
+
+            <div class="filter-tabs">
+                <div class="filter-tab active" data-status="all">All Orders</div>
+                <div class="filter-tab" data-status="1">Pending</div>
+                <div class="filter-tab" data-status="2">Preparing</div>
+                <div class="filter-tab" data-status="3">Ready</div>
+                <div class="filter-tab" data-status="4">Out for Delivery</div>
+                <div class="filter-tab" data-status="5">Delivered</div>
+                <div class="filter-tab" data-status="6">Cancelled</div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search orders by ID or items...">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div id="ordersContainer">
+                <div class="loading" style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea;"></i>
+                    <p>Loading your orders...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let allOrders = [];
+        let filteredOrders = [];
+        let currentFilter = 'all';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrderHistory();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Filter tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.status;
+                    filterOrders();
+                });
+            });
+
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', function() {
+                filterOrders();
+            });
+        }
+
+        async function loadOrderHistory() {
+            try {
+                const customerId = getCurrentCustomerId();
+                if (!customerId) {
+                    showError('Please login to view your orders');
+                    return;
+                }
+
+                const response = await fetch(`../../Api/Orders/list_orders.php?customer_id=${customerId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    allOrders = data.data || [];
+                    filteredOrders = [...allOrders];
+                    renderOrders();
+                } else {
+                    showError('Failed to load orders: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showError('Error loading orders. Please try again.');
+            }
+        }
+
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredOrders = allOrders.filter(order => {
+                // Filter by status
+                if (currentFilter !== 'all' && order.StatusID != currentFilter) {
+                    return false;
+                }
+
+                // Filter by search term
+                if (searchTerm) {
+                    const orderText = `${order.OrderID} ${order.OrderItems?.map(item => item.ProductName).join(' ')}`.toLowerCase();
+                    return orderText.includes(searchTerm);
+                }
+
+                return true;
+            });
+
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersContainer');
+            
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <h3>No orders found</h3>
+                        <p>You haven't placed any orders yet or no orders match your filter.</p>
+                        <a href="dashboard.html" class="btn btn-primary">Start Ordering</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredOrders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #${order.OrderID}</div>
+                            <div class="order-date">${formatDate(order.OrderDate)}</div>
+                        </div>
+                        <div class="order-status status-${getStatusClass(order.StatusName)}">
+                            ${order.StatusName}
+                        </div>
+                    </div>
+                    
+                    <div class="order-items">
+                        ${order.OrderItems?.map(item => `
+                            <div class="order-item">
+                                <span>${item.Quantity}x ${item.ProductName} (${item.SizeName})</span>
+                                <span>₱${(item.Price * item.Quantity).toFixed(2)}</span>
+                            </div>
+                        `).join('') || ''}
+                    </div>
+                    
+                    <div class="order-total">
+                        Total: ₱${order.TotalAmount?.toFixed(2) || '0.00'}
+                    </div>
+                    
+                    <div class="order-actions">
+                        <button class="btn btn-primary" onclick="viewOrderDetails(${order.OrderID})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        ${order.StatusID == 1 ? `
+                            <button class="btn btn-danger" onclick="cancelOrder(${order.OrderID})">
+                                <i class="fas fa-times"></i> Cancel Order
+                            </button>
+                        ` : ''}
+                        ${order.StatusID == 5 ? `
+                            <button class="btn btn-secondary" onclick="reorder(${order.OrderID})">
+                                <i class="fas fa-redo"></i> Reorder
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusClass(statusName) {
+            const statusMap = {
+                'Pending': 'pending',
+                'Preparing': 'preparing',
+                'Ready for Delivery': 'ready',
+                'Out for Delivery': 'ready',
+                'Delivered': 'delivered',
+                'Cancelled': 'cancelled'
+            };
+            return statusMap[statusName] || 'pending';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = allOrders.find(o => o.OrderID == orderId);
+            if (order) {
+                alert(`Order Details:\n\nOrder ID: ${order.OrderID}\nStatus: ${order.StatusName}\nDate: ${formatDate(order.OrderDate)}\nTotal: ₱${order.TotalAmount?.toFixed(2)}\n\nItems:\n${order.OrderItems?.map(item => `• ${item.Quantity}x ${item.ProductName} (${item.SizeName}) - ₱${(item.Price * item.Quantity).toFixed(2)}`).join('\n')}`);
+            }
+        }
+
+        async function cancelOrder(orderId) {
+            if (!confirm('Are you sure you want to cancel this order?')) return;
+
+            try {
+                const response = await fetch('../../Api/Orders/update_order_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        OrderID: orderId,
+                        StatusID: 6 // Cancelled
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Order cancelled successfully');
+                    loadOrderHistory();
+                } else {
+                    alert('Failed to cancel order: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error cancelling order:', error);
+                alert('Error cancelling order. Please try again.');
+            }
+        }
+
+        function reorder(orderId) {
+            const order = allOrders.find(o => o.OrderID == orderId);
+            if (order && order.OrderItems) {
+                // Store items in localStorage for reordering
+                localStorage.setItem('reorderItems', JSON.stringify(order.OrderItems));
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function getCurrentCustomerId() {
+            // Get customer ID from localStorage or session
+            return localStorage.getItem('customerId') || sessionStorage.getItem('customerId');
+        }
+
+        function showError(message) {
+            document.getElementById('ordersContainer').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="loadOrderHistory()">Try Again</button>
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('customerId');
+            sessionStorage.removeItem('customerId');
+            window.location.href = '../login_signup/signup.html';
+        }
+    </script>
+</body>
+</html>

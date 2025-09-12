@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoreBites Admin - Order Management</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo h1 {
+            color: #e74c3c;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .nav-tab {
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 5px solid #e74c3c;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .order-id {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .order-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .status-pending { background: #f39c12; color: white; }
+        .status-preparing { background: #3498db; color: white; }
+        .status-ready { background: #27ae60; color: white; }
+        .status-delivery { background: #9b59b6; color: white; }
+        .status-delivered { background: #2ecc71; color: white; }
+        .status-cancelled { background: #e74c3c; color: white; }
+
+        .customer-info {
+            margin-bottom: 1rem;
+        }
+
+        .customer-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .customer-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .order-items {
+            margin-bottom: 1rem;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+
+        .btn:hover { transform: scale(1.05); }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #bdc3c7;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 0 0.5rem;
+            }
+            
+            .order-actions {
+                justify-content: center;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <h1>MoreBites Admin</h1>
+        </div>
+        <div>
+            <a href="dashboard.html" class="btn btn-primary">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </a>
+            <a href="products.html" class="btn btn-primary">
+                <i class="fas fa-box"></i>
+                Products
+            </a>
+            <button onclick="logout()" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('all')">
+                <i class="fas fa-list"></i> All Orders
+            </button>
+            <button class="nav-tab" onclick="showTab('pending')">
+                <i class="fas fa-clock"></i> Pending
+            </button>
+            <button class="nav-tab" onclick="showTab('preparing')">
+                <i class="fas fa-utensils"></i> Preparing
+            </button>
+            <button class="nav-tab" onclick="showTab('ready')">
+                <i class="fas fa-check-circle"></i> Ready
+            </button>
+            <button class="nav-tab" onclick="showTab('delivery')">
+                <i class="fas fa-shipping-fast"></i> Out for Delivery
+            </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="card">
+            <div class="stats-grid" id="statsGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading statistics...
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div class="card">
+            <h2>Orders</h2>
+            <div id="ordersList">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading orders...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Order Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="orderDetailsContent">
+                <!-- Order details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Order Status</h3>
+                <button class="close-btn" onclick="closeStatusModal()">&times;</button>
+            </div>
+            <form id="statusForm">
+                <div class="form-group">
+                    <label for="statusSelect">New Status:</label>
+                    <select id="statusSelect" required>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="riderSelect">Assign Rider (if applicable):</label>
+                    <select id="riderSelect">
+                        <option value="">Select Rider</option>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes:</label>
+                    <textarea id="notes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Update Status
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'all';
+        let currentOrderId = null;
+        let orders = [];
+        let statuses = [];
+        let riders = [];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadOrders();
+            loadStatuses();
+            loadRiders();
+        });
+
+        // Load dashboard statistics
+        function loadStats() {
+            fetch('../../Api/Admin/dashboard_stats.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayStats(data.data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                });
+        }
+
+        // Display statistics
+        function displayStats(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${stats.today_stats.orders}</div>
+                    <div class="stat-label">Today's Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₱${stats.today_stats.revenue.toFixed(2)}</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.order_counts.pending}</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.order_counts.preparing}</div>
+                    <div class="stat-label">Preparing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.order_counts.ready}</div>
+                    <div class="stat-label">Ready for Delivery</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.order_counts.out_delivery}</div>
+                    <div class="stat-label">Out for Delivery</div>
+                </div>
+            `;
+        }
+
+        // Load orders
+        function loadOrders() {
+            const statusId = getStatusIdForTab(currentTab);
+            const url = statusId ? `../../Api/Orders/list_orders.php?status_id=${statusId}` : '../../Api/Orders/list_orders.php';
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        orders = data.data;
+                        displayOrders(orders);
+                    } else {
+                        console.error('Error loading orders:', data.message);
+                        showEmptyState();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading orders:', error);
+                    showEmptyState();
+                });
+        }
+
+        // Get status ID for tab
+        function getStatusIdForTab(tab) {
+            const statusMap = {
+                'pending': 1,
+                'preparing': 2,
+                'ready': 3,
+                'delivery': 4
+            };
+            return statusMap[tab] || null;
+        }
+
+        // Display orders
+        function displayOrders(ordersToShow) {
+            const ordersList = document.getElementById('ordersList');
+            
+            if (ordersToShow.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            ordersList.innerHTML = ordersToShow.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-id">Order #${order.OrderID}</div>
+                        <div class="order-status status-${order.StatusName.toLowerCase().replace(/\s+/g, '-')}">
+                            ${order.StatusName}
+                        </div>
+                    </div>
+                    <div class="customer-info">
+                        <div class="customer-name">${order.CustomerName}</div>
+                        <div class="customer-details">
+                            <i class="fas fa-phone"></i> ${order.CustomerPhone}<br>
+                            <i class="fas fa-map-marker-alt"></i> ${order.CustomerAddress}
+                        </div>
+                    </div>
+                    <div class="order-items">
+                        <strong>Order Items:</strong>
+                        ${order.items.map(item => `
+                            <div class="order-item">
+                                <span>${item.ProductName} (${item.SizeName}) x ${item.Quantity}</span>
+                                <span>₱${item.Subtotal.toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                        <div class="order-item" style="font-weight: bold; border-top: 2px solid #e74c3c; margin-top: 0.5rem;">
+                            <span>Total Amount</span>
+                            <span>₱${order.TotalAmount.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn btn-primary" onclick="viewOrderDetails(${order.OrderID})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        <button class="btn btn-success" onclick="updateOrderStatus(${order.OrderID})">
+                            <i class="fas fa-edit"></i> Update Status
+                        </button>
+                        ${order.StatusID === 3 ? `
+                            <button class="btn btn-warning" onclick="assignRider(${order.OrderID})">
+                                <i class="fas fa-motorcycle"></i> Assign Rider
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            const ordersList = document.getElementById('ordersList');
+            ordersList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>No orders found</h3>
+                    <p>No orders match the current filter.</p>
+                </div>
+            `;
+        }
+
+        // Show tab
+        function showTab(tab) {
+            currentTab = tab;
+            
+            // Update active tab
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Load orders for this tab
+            loadOrders();
+        }
+
+        // View order details
+        function viewOrderDetails(orderId) {
+            const order = orders.find(o => o.OrderID == orderId);
+            if (!order) return;
+
+            const modalContent = document.getElementById('orderDetailsContent');
+            modalContent.innerHTML = `
+                <div style="margin-bottom: 1rem;">
+                    <strong>Order ID:</strong> #${order.OrderID}<br>
+                    <strong>Order Date:</strong> ${new Date(order.OrderDate).toLocaleString()}<br>
+                    <strong>Status:</strong> ${order.StatusName}<br>
+                    <strong>Payment Method:</strong> ${order.PaymentMethod || 'N/A'}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong>Customer Information:</strong><br>
+                    Name: ${order.CustomerName}<br>
+                    Phone: ${order.CustomerPhone}<br>
+                    Email: ${order.CustomerEmail || 'N/A'}<br>
+                    Address: ${order.CustomerAddress}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong>Order Items:</strong><br>
+                    ${order.items.map(item => `
+                        ${item.ProductName} (${item.SizeName}) x ${item.Quantity} = ₱${item.Subtotal.toFixed(2)}
+                    `).join('<br>')}
+                </div>
+                <div style="font-weight: bold; font-size: 1.2rem; color: #e74c3c;">
+                    Total: ₱${order.TotalAmount.toFixed(2)}
+                </div>
+            `;
+
+            document.getElementById('orderModal').classList.add('active');
+        }
+
+        // Update order status
+        function updateOrderStatus(orderId) {
+            currentOrderId = orderId;
+            
+            // Populate status options
+            const statusSelect = document.getElementById('statusSelect');
+            statusSelect.innerHTML = statuses.map(status => 
+                `<option value="${status.StatusID}">${status.StatusName}</option>`
+            ).join('');
+
+            document.getElementById('statusModal').classList.add('active');
+        }
+
+        // Assign rider
+        function assignRider(orderId) {
+            // This would open a rider assignment modal
+            alert('Rider assignment functionality would be implemented here');
+        }
+
+        // Load statuses
+        function loadStatuses() {
+            fetch('../../Api/Status/list_statuses.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        statuses = data.data;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading statuses:', error);
+                });
+        }
+
+        // Load riders
+        function loadRiders() {
+            fetch('../../Api/master_files/list_riders.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        riders = data.data;
+                        populateRiderSelect();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading riders:', error);
+                });
+        }
+
+        // Populate rider select
+        function populateRiderSelect() {
+            const riderSelect = document.getElementById('riderSelect');
+            riderSelect.innerHTML = '<option value="">Select Rider</option>' +
+                riders.map(rider => 
+                    `<option value="${rider.UserID}">${rider.FullName}</option>`
+                ).join('');
+        }
+
+        // Handle status form submission
+        document.getElementById('statusForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const statusId = document.getElementById('statusSelect').value;
+            const riderId = document.getElementById('riderSelect').value;
+            const notes = document.getElementById('notes').value;
+            
+            const updateData = {
+                order_id: currentOrderId,
+                status_id: parseInt(statusId),
+                notes: notes
+            };
+            
+            if (riderId) {
+                updateData.rider_id = parseInt(riderId);
+            }
+            
+            fetch('../../Api/Orders/update_order_status.php', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Order status updated successfully!');
+                    closeStatusModal();
+                    loadOrders(); // Refresh orders list
+                } else {
+                    alert('Error updating order status: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating order status. Please try again.');
+            });
+        });
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        // Close status modal
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.remove('active');
+            document.getElementById('statusForm').reset();
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('morebites_user');
+                sessionStorage.removeItem('morebites_user');
+                window.location.href = '../../login.html';
+            }
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('orderModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('statusModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeStatusModal();
+            }
+        });
+    </script>
+</body>
+</html>

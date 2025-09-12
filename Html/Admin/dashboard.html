@@ -1,0 +1,3467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoreBites Admin Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="../../Css/admin_dashboard.css">
+</head>
+<body>
+    <script>
+        (function enforceAdminAccess(){
+            try {
+                const stored = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+                if (!stored) {
+                    window.location.href = '/new_morebites/login.html';
+                    return;
+                }
+                const user = JSON.parse(stored);
+                if (user && typeof user.roleID !== 'undefined') {
+                    if (user.roleID !== 1) {
+                        if (user.roleID === 2) {
+                            window.location.href = '/new_morebites/Html/Customer/dashboard.html';
+                        } else {
+                            window.location.href = '/new_morebites/login.html';
+                        }
+                        return;
+                    }
+                } else {
+                    window.location.href = '/new_morebites/login.html';
+                }
+            } catch (e) {
+                window.location.href = '/new_morebites/login.html';
+            }
+        })();
+    </script>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>MoreBites</h2>
+                <p>Macanhan, CDO</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection('overview')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('kitchen')">
+                        <i class="fas fa-utensils"></i>
+                        Kitchen
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('delivery')">
+                        <i class="fas fa-truck"></i>
+                        Delivery
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('customers')">
+                        <i class="fas fa-users"></i>
+                        Customers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('products')">
+                        <i class="fas fa-pizza-slice"></i>
+                        Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('riders')">
+                        <i class="fas fa-motorcycle"></i>
+                        Riders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('payments')">
+                        <i class="fas fa-credit-card"></i>
+                        Payments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        Reports
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <div style="display: flex; align-items: center; gap: 16px; position: relative;">
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count">3</span>
+                    </div>
+                    <div class="profile-wrapper" id="profileWrapper" style="position: relative;">
+                        <button id="profileButton" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-user-circle" style="font-size: 1.8rem; color: #667eea;"></i>
+                            <i class="fas fa-caret-down" style="color: #667eea;"></i>
+                        </button>
+                        <div id="profileMenu" style="position: absolute; right: 0; top: 42px; background: #fff; border: 1px solid #ecf0f1; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); min-width: 160px; display: none; z-index: 1001;">
+                            <button onclick="logout()" style="width: 100%; background: none; border: none; padding: 10px 12px; text-align: left; cursor: pointer; color: #e74c3c;">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">Total Orders Today</div>
+                            </div>
+                            <div class="stat-icon orders">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">₱0.00</div>
+                                <div class="stat-label">Today's Revenue</div>
+                            </div>
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-peso-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">Orders in Kitchen</div>
+                            </div>
+                            <div class="stat-icon kitchen">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">Out for Delivery</div>
+                            </div>
+                            <div class="stat-icon delivery">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Orders</h3>
+                        <button class="btn btn-primary" onclick="showSection('orders')">
+                            View All Orders
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        
+                                        <th>Customer</th>
+                                        <th>Phone</th>
+                                        <th>Time</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Recent orders will be loaded here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Order Management</h3>
+                        <button id="new-order-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            New Order
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input id="orders-search" type="text" placeholder="Search orders...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select id="orders-filter" class="filter-select">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="kitchen">In Kitchen</option>
+                                <option value="ready">Ready</option>
+                                <option value="delivery">Out for Delivery</option>
+                                <option value="delivered">Delivered</option>
+                            </select>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        
+                                        <th>Customer</th>
+                                        <th>Phone</th>
+                                        <th>Address</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment</th>
+                                        <th>Rider</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Orders will be loaded here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kitchen Section -->
+            <section id="kitchen" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Kitchen Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        
+                                        <th>Customer</th>
+                                        <th>Products</th>
+                                        <th>Chef</th>
+                                        <th>Status</th>
+                                        <th>Time</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#002</td>
+                                        <td>Maria Garcia</td>
+                                        <td>Margherita Pizza (Medium)</td>
+                                        <td>Chef Mario</td>
+                                        <td><span class="status-badge status-kitchen">Preparing</span></td>
+                                        <td>15 mins ago</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="markReady(2)">
+                                                Mark Ready
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>#004</td>
+                                        <td>Ana Reyes</td>
+                                        <td>Hawaiian Pizza (Large), Garlic Bread</td>
+                                        <td>Chef Luigi</td>
+                                        <td><span class="status-badge status-kitchen">Preparing</span></td>
+                                        <td>8 mins ago</td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="markReady(4)">
+                                                Mark Ready
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Delivery Section -->
+            <section id="delivery" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Delivery Management</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        
+                                        <th>Customer</th>
+                                        <th>Address</th>
+                                        <th>Rider</th>
+                                        <th>Status</th>
+                                        <th>Contact</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="deliveryOrdersTableBody">
+                                    <!-- Delivery orders will be loaded dynamically here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Available Riders</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Rider Name</th>
+                                        <th>Contact</th>
+                                        <th>Status</th>
+                                        <th>Current Order</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="availableRidersTableBody">
+                                    <!-- Available riders will be loaded dynamically here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="products-container" style="display: flex; min-height: 70vh; background-color: #f5f7fa; border-radius: 12px; overflow: hidden;">
+                    <!-- Products Sidebar -->
+                    <div class="products-sidebar" style="width: 300px; background: white; border-right: 1px solid #e1e8ed; padding: 20px; overflow-y: auto;">
+                        <div class="sidebar-section" style="margin-bottom: 30px;">
+                            <h3 class="sidebar-title" style="font-size: 1.1rem; font-weight: 600; color: #2c3e50; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #667eea;">Search & Filter</h3>
+                            
+                            <div class="search-box" style="position: relative; margin-bottom: 20px;">
+                                <input type="text" id="product-search" placeholder="Search products..." style="width: 100%; padding: 12px 40px 12px 12px; border: 2px solid #e1e8ed; border-radius: 8px; font-size: 14px; transition: border-color 0.3s ease;">
+                                <i class="fas fa-search" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #7f8c8d;"></i>
+                            </div>
+
+                            <div class="filter-group" style="margin-bottom: 20px;">
+                                <label class="filter-label" style="display: block; font-weight: 500; color: #2c3e50; margin-bottom: 8px;">Category</label>
+                                <select class="filter-select" id="category-filter" style="width: 100%; padding: 10px; border: 2px solid #e1e8ed; border-radius: 6px; background: white; font-size: 14px;">
+                                    <option value="all">All Categories</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group" style="margin-bottom: 20px;">
+                                <label class="filter-label" style="display: block; font-weight: 500; color: #2c3e50; margin-bottom: 8px;">Size</label>
+                                <select class="filter-select" id="size-filter" style="width: 100%; padding: 10px; border: 2px solid #e1e8ed; border-radius: 6px; background: white; font-size: 14px;">
+                                    <option value="all">All Sizes</option>
+                                    <option value="1">Small</option>
+                                    <option value="2">Medium</option>
+                                    <option value="3">Large</option>
+                                    <option value="4">Extra Large</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group" style="margin-bottom: 20px;">
+                                <label class="filter-label" style="display: block; font-weight: 500; color: #2c3e50; margin-bottom: 8px;">Price Range</label>
+                                <select class="filter-select" id="price-filter" style="width: 100%; padding: 10px; border: 2px solid #e1e8ed; border-radius: 6px; background: white; font-size: 14px;">
+                                    <option value="all">All Prices</option>
+                                    <option value="0-50">₱0 - ₱50</option>
+                                    <option value="50-100">₱50 - ₱100</option>
+                                    <option value="100-200">₱100 - ₱200</option>
+                                    <option value="200+">₱200+</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section" style="margin-bottom: 30px;">
+                            <h3 class="sidebar-title" style="font-size: 1.1rem; font-weight: 600; color: #2c3e50; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #667eea;">Categories</h3>
+                            <div class="category-buttons" id="categories-buttons" style="display: flex; flex-direction: column; gap: 8px;">
+                                <!-- Categories will be loaded here -->
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section" style="margin-bottom: 30px;">
+                            <h3 class="sidebar-title" style="font-size: 1.1rem; font-weight: 600; color: #2c3e50; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #667eea;">Quick Actions</h3>
+                            <div class="action-buttons" style="display: flex; flex-direction: column; gap: 10px;">
+                                <button class="btn btn-primary" onclick="window.productManager.openAddProductModal()" style="padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; background: #667eea; color: white;">
+                                    <i class="fas fa-plus"></i> Add Product
+                                </button>
+                                <button class="btn btn-secondary" onclick="window.productManager.openCategoryManagement()" style="padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; background: #6c757d; color: white;">
+                                    <i class="fas fa-tag"></i> Manage Categories
+                                </button>
+                                <button class="btn btn-success" onclick="exportProducts()" style="padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; background: #28a745; color: white;">
+                                    <i class="fas fa-download"></i> Export Products
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Main Content -->
+                    <div class="products-main" style="flex: 1; padding: 20px; overflow-y: auto;">
+                        <div class="products-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e1e8ed;">
+                            <h1 class="products-title" style="font-size: 2rem; font-weight: 700; color: #2c3e50; margin: 0;">Product Management</h1>
+                            <div class="products-stats" style="display: flex; gap: 20px;">
+                                <div class="stat-item" style="text-align: center;">
+                                    <div class="stat-number" id="total-products" style="font-size: 1.5rem; font-weight: 700; color: #667eea;">0</div>
+                                    <div class="stat-label" style="font-size: 0.9rem; color: #7f8c8d;">Total Products</div>
+                                </div>
+                                <div class="stat-item" style="text-align: center;">
+                                    <div class="stat-number" id="total-categories" style="font-size: 1.5rem; font-weight: 700; color: #667eea;">0</div>
+                                    <div class="stat-label" style="font-size: 0.9rem; color: #7f8c8d;">Categories</div>
+                                </div>
+                                <div class="stat-item" style="text-align: center;">
+                                    <div class="stat-number" id="filtered-products" style="font-size: 1.5rem; font-weight: 700; color: #667eea;">0</div>
+                                    <div class="stat-label" style="font-size: 0.9rem; color: #7f8c8d;">Showing</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Products Grid -->
+                        <div id="products-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customers" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Customer Management</h3>
+                        <button class="btn btn-primary" onclick="openAddCustomerModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Customer
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search customers...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                        <th>Address</th>
+                                        <th>Total Orders</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body-admin">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+
+
+
+
+            <!-- Riders Section -->
+            <section id="riders" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Rider Management</h3>
+                        <button class="btn btn-primary" onclick="openAddRiderModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Rider
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Rider ID</th>
+                                        <th>Name</th>
+                                        <th>Contact</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Current Order</th>
+                                        <th>Total Deliveries</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riders-table-body-admin">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payments Section -->
+            <section id="payments" class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Payment Management</h3>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-download"></i>
+                            Export Report
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search payments...">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <select class="filter-select">
+                                <option value="all">All Methods</option>
+                                <option value="cash">Cash</option>
+                                <option value="gcash">GCash</option>
+                                <option value="card">Credit Card</option>
+                            </select>
+                            <input type="date" class="filter-select">
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        
+                                        <th>Customer</th>
+                                        <th>Method</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Payments will be loaded here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">₱45,230</div>
+                                <div class="stat-label">Weekly Revenue</div>
+                            </div>
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">287</div>
+                                <div class="stat-label">Orders This Week</div>
+                            </div>
+                            <div class="stat-icon orders">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">24 min</div>
+                                <div class="stat-label">Avg Delivery Time</div>
+                            </div>
+                            <div class="stat-icon delivery">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">4.8/5</div>
+                                <div class="stat-label">Customer Rating</div>
+                            </div>
+                            <div class="stat-icon kitchen">
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Generate Reports</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="orders-controls">
+                            <select class="filter-select">
+                                <option value="daily">Daily Report</option>
+                                <option value="weekly">Weekly Report</option>
+                                <option value="monthly">Monthly Report</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <input type="date" class="filter-select">
+                            <input type="date" class="filter-select">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-chart-bar"></i>
+                                Generate
+                            </button>
+                            <button class="btn btn-success">
+                                <i class="fas fa-download"></i>
+                                Download PDF
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <h4>Quick Reports</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-pizza-slice"></i>
+                                    Best Selling Products
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-users"></i>
+                                    Customer Analysis
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-motorcycle"></i>
+                                    Rider Performance
+                                </button>
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-clock"></i>
+                                    Peak Hours Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Product Details Modal -->
+    <div id="productDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Product Details</h3>
+                <span class="close" onclick="closeProductDetailsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img id="productDetailsImage" src="" alt="Product Image" style="max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: none;">
+                </div>
+                <div class="order-details">
+                    <div class="detail-group">
+                        <span class="detail-label">Product ID:</span>
+                        <span id="productDetailsID">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Name:</span>
+                        <span id="productDetailsName">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Category:</span>
+                        <span id="productDetailsCategory">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Size:</span>
+                        <span id="productDetailsSize">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Price:</span>
+                        <span id="productDetailsPrice">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Description:</span>
+                        <span id="productDetailsDescription">-</span>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="btn btn-warning" onclick="editProductFromDetails()">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteProductFromDetails()">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Add/Edit Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle" class="modal-title">Add Product</h3>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="order-details">
+                        <div class="detail-group">
+                            <span class="detail-label">Product Name *</span>
+                            <input id="productName" type="text" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Description</span>
+                            <textarea id="productDescription" rows="3" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Category</span>
+                            <select id="productCategory" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Size</span>
+                            <select id="productSize" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">No Size</option>
+                                <option value="1" data-multiplier="0.8">Small</option>
+                                <option value="2" data-multiplier="1.0">Regular</option>
+                                <option value="3" data-multiplier="1.2">Large</option>
+                                <option value="4" data-multiplier="1.5">Extra Large</option>
+                            </select>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Status</span>
+                            <select id="productStatus" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="Active">Active</option>
+                                <option value="Discontinued">Discontinued</option>
+                                <option value="Out of Stock">Out of Stock</option>
+                            </select>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Base Price *</span>
+                            <input id="basePrice" type="number" step="0.01" min="0" required onchange="updatePriceBasedOnSize()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Final Price</span>
+                            <input id="productPrice" type="number" step="0.01" min="0" required readonly style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background-color: #f8f9fa;">
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Product Image</span>
+                            <div id="uploadPlaceholder" style="border: 2px dashed #ddd; padding: 20px; text-align: center; border-radius: 8px; cursor: pointer;" onclick="document.getElementById('productImage').click()">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #6c757d; margin-bottom: 10px;"></i>
+                                <p style="margin: 0; color: #6c757d;">Click to upload image</p>
+                                <small style="color: #6c757d;">JPEG, PNG, GIF, WebP (Max 5MB)</small>
+                            </div>
+                            <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; display: none; margin-top: 10px;">
+                            <input id="productImage" type="file" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+                        <button type="button" class="btn btn-success" onclick="window.productManager.saveProduct()">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Management Modal -->
+    <div id="categoryManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Category Management</h3>
+                <span class="close" onclick="closeCategoryManagementModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="window.productManager.openAddCategoryModal()">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Category ID</th>
+                                <th>Category Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryManagementTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Add Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle" class="modal-title">Add Category</h3>
+                <span class="close" onclick="closeCategoryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <div class="order-details">
+                        <div class="detail-group">
+                            <span class="detail-label">Category Name *</span>
+                            <input id="categoryName" type="text" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancel</button>
+                        <button type="button" class="btn btn-success" onclick="window.productManager.saveCategory()">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Order Details</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="order-details">
+                    <div class="detail-row">
+                        <div class="detail-group">
+                            <span class="detail-label">Order ID:</span>
+                            <span id="modal-order-id">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Order Date:</span>
+                            <span id="modal-order-date">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-group">
+                            <span class="detail-label">Customer Name:</span>
+                            <span id="modal-customer">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Email:</span>
+                            <span id="modal-email">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-group">
+                            <span class="detail-label">Phone:</span>
+                            <span id="modal-phone">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Status:</span>
+                            <span id="modal-status" class="status-badge">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-group">
+                        <span class="detail-label">Delivery Address:</span>
+                        <span id="modal-address">-</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-group">
+                            <span class="detail-label">Payment Method:</span>
+                            <span id="modal-payment-method">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Payment Date:</span>
+                            <span id="modal-payment-date">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-group">
+                            <span class="detail-label">Rider:</span>
+                            <span id="modal-rider">-</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="detail-label">Rider Phone:</span>
+                            <span id="modal-rider-phone">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="products-list">
+                        <h4>Ordered Items:</h4>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Size</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modal-products">
+                                    <!-- Order items will be loaded here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <div class="summary-row">
+                            <span class="summary-label">Subtotal:</span>
+                            <span id="modal-subtotal">₱0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Total Amount:</span>
+                            <span id="modal-total" class="total-amount">₱0.00</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                        <button class="btn btn-info" onclick="printReceipt()" id="print-btn">
+                            <i class="fas fa-print"></i> Print Receipt
+                        </button>
+                        <button class="btn btn-success" onclick="sendToKitchen()" id="kitchen-btn" style="display: none;">
+                            <i class="fas fa-utensils"></i> Send to Kitchen
+                        </button>
+                        <button class="btn btn-warning" onclick="assignToRider()" id="rider-btn" style="display: none;">
+                            <i class="fas fa-motorcycle"></i> Assign Rider
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            console.log('Showing section:', sectionId);
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Remove active class from all nav links
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                console.log('Section activated:', sectionId);
+                
+                // If showing products section, ensure data is loaded
+                if (sectionId === 'products') {
+                    console.log('Products section activated, loading data...');
+                    // Always fetch fresh data when products section is shown
+                    fetchProducts();
+                }
+                
+                // If showing kitchen section, load kitchen orders
+                if (sectionId === 'kitchen') {
+                    console.log('Kitchen section activated, loading kitchen orders...');
+                    loadKitchenOrders();
+                }
+                
+                // If showing orders section, load orders
+                if (sectionId === 'orders') {
+                    console.log('Orders section activated, loading orders...');
+                    loadOrders();
+                }
+                
+                // If showing delivery section, load delivery orders and available riders
+                if (sectionId === 'delivery') {
+                    console.log('Delivery section activated, loading delivery orders...');
+                    loadDeliveryOrders();
+                    loadAvailableRiders();
+                }
+                
+                // If showing products section, also fetch categories
+                if (sectionId === 'products') {
+                    fetchCategories();
+                    
+                    // Add a small delay to ensure the section is visible before loading
+                    setTimeout(() => {
+                        console.log('Products section should now be visible, checking grid element...');
+                        const grid = document.getElementById('products-grid');
+                        console.log('Products grid element found:', !!grid);
+                        if (grid) {
+                            console.log('Products grid is ready for rendering');
+                        }
+                    }, 100);
+                }
+            } else {
+                console.error('Section not found:', sectionId);
+            }
+            
+            // Add active class to clicked nav link
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Order Management Functions
+        let currentOrderId = null; // Store current order ID for modal actions
+        window.__currentOrderForModal = null;
+        
+        async function viewOrder(orderId) {
+            try {
+                // Store the current order ID
+                currentOrderId = orderId;
+                window.__currentOrderForModal = orderId;
+                
+                // Show loading state
+                document.getElementById('orderModal').classList.add('active');
+                
+                // Fetch order details from API
+                const response = await fetch(`/new_morebites/Api/Orders/get_order_details.php?order_id=${orderId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const order = data.data;
+                    
+                    // Populate order details
+                    document.getElementById('modal-order-id').textContent = `#${order.OrderID}`;
+                    document.getElementById('modal-order-date').textContent = new Date(order.OrderDate).toLocaleString();
+                    document.getElementById('modal-customer').textContent = order.FullName || '-';
+                    document.getElementById('modal-email').textContent = order.Email || '-';
+                    document.getElementById('modal-phone').textContent = order.Phone || '-';
+                    document.getElementById('modal-address').textContent = order.DeliveryAddress || order.Address || '-';
+                    document.getElementById('modal-payment-method').textContent = order.PaymentMethod || 'Cash';
+                    document.getElementById('modal-payment-date').textContent = order.PaymentDate ? new Date(order.PaymentDate).toLocaleString() : '-';
+                    document.getElementById('modal-rider').textContent = order.RiderName || '-';
+                    document.getElementById('modal-rider-phone').textContent = order.RiderPhone || '-';
+                    
+                    // Update status badge
+                    const statusElement = document.getElementById('modal-status');
+                    statusElement.textContent = order.StatusName || '-';
+                    statusElement.className = `status-badge status-${(order.StatusName || '').toLowerCase().replace(/\s+/g, '-')}`;
+                    
+                    // Update total amount
+                    document.getElementById('modal-total').textContent = `₱${parseFloat(order.TotalAmount || 0).toFixed(2)}`;
+                    
+                    // Populate order items
+                    const productsTbody = document.getElementById('modal-products');
+                    if (order.OrderItems && order.OrderItems.length > 0) {
+                        productsTbody.innerHTML = order.OrderItems.map(item => `
+                            <tr>
+                                <td>${item.ProductName}</td>
+                                <td>${item.SizeName || '-'}</td>
+                                <td>${item.Quantity}</td>
+                                <td>₱${parseFloat(item.Price || 0).toFixed(2)}</td>
+                                <td>₱${parseFloat(item.Subtotal || 0).toFixed(2)}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        productsTbody.innerHTML = '<tr><td colspan="5" class="text-center">No items found</td></tr>';
+                    }
+                    
+                    // Show/hide action buttons based on status
+                    const kitchenBtn = document.getElementById('kitchen-btn');
+                    const riderBtn = document.getElementById('rider-btn');
+                    
+                    if (order.StatusID === 1) { // Pending
+                        kitchenBtn.style.display = 'inline-block';
+                        riderBtn.style.display = 'none';
+                    } else if (order.StatusID === 3) { // Ready for delivery
+                        kitchenBtn.style.display = 'none';
+                        riderBtn.style.display = 'inline-block';
+                    } else {
+                        kitchenBtn.style.display = 'none';
+                        riderBtn.style.display = 'none';
+                    }
+                    
+                } else {
+                    console.error('Error loading order details:', data.message);
+                    alert('Error loading order details: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error loading order details:', error);
+                alert('Error loading order details: ' + error.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+            currentOrderId = null; // Clear the stored order ID
+        }
+
+        function sendToKitchen(orderId = null) {
+            const orderIdToUse = orderId || currentOrderId;
+            if (!orderIdToUse) {
+                alert('No order selected');
+                return;
+            }
+            
+            if(confirm('Send order #' + orderIdToUse + ' to kitchen?')) {
+                // Call the actual API function
+                sendToKitchenAPI(orderIdToUse);
+            }
+        }
+
+        function markReady(orderId) {
+            if(confirm('Mark order #' + orderId + ' as ready for delivery?')) {
+                alert('Order marked as ready!');
+                // Here you would update the order status
+            }
+        }
+
+        function assignToRider(orderId = null) {
+            const orderIdToUse = orderId || currentOrderId;
+            if (!orderIdToUse) {
+                alert('No order selected');
+                return;
+            }
+            
+            const rider = prompt('Assign to which rider?');
+            if(rider) {
+                // Call the actual API function
+                assignToRiderAPI(orderIdToUse, rider);
+            }
+        }
+
+        function assignRider(riderName) {
+            // Open the new selection modal instead of prompt
+            const current = (window.__currentOrderForModal || null);
+            if (current) {
+                openRiderSelectionModal(current);
+            }
+        }
+
+        function markDelivered(orderId) {
+            if(confirm('Mark order #' + orderId + ' as delivered?')) {
+                alert('Order marked as delivered!');
+                // Here you would update the order status
+            }
+        }
+
+        function trackOrder(orderId) {
+            alert('Tracking order #' + orderId + '\nStatus: On route to customer\nETA: 15 minutes');
+            // Here you would show real tracking information
+        }
+
+        async function assignRiderToDelivery(deliveryId) {
+            // Load available riders first
+            await loadAvailableRiders();
+            
+            if (availableRiders.length === 0) {
+                alert('No available riders at the moment');
+                return;
+            }
+            
+            // Create rider selection options
+            const riderOptions = availableRiders.map((rider, index) => 
+                `${index + 1}. ${rider.name} (Current: ${rider.current_deliveries}, Total: ${rider.total_deliveries})`
+            ).join('\n');
+            
+            // Open modal-based picker instead of prompt
+            openRiderSelectionModal(deliveryId);
+        }
+
+        // Rider Selection Modal handlers
+        let riderModalDeliveryId = null;
+        async function openRiderSelectionModal(deliveryId) {
+            riderModalDeliveryId = deliveryId;
+            const modal = document.getElementById('riderSelectionModal');
+            const list = document.getElementById('riderSelectionList');
+            if (!modal || !list) { console.error('Rider selection modal elements missing'); return; }
+            list.innerHTML = '<div style="padding:1rem;color:#666;">Loading riders...</div>';
+            modal.style.display = 'flex';
+            try {
+                const res = await fetch('/new_morebites/Api/master_files/list_riders.php');
+                const data = await res.json();
+                if (!data.success || !Array.isArray(data.data) || data.data.length === 0) {
+                    list.innerHTML = '<div style="padding:1rem;color:#666;">No riders available</div>';
+                    return;
+                }
+                list.innerHTML = data.data.map(r => `
+                    <div class="rider-row">
+                        <div class="rider-info">
+                            <div class="rider-name">${r.name}</div>
+                            <div class="rider-meta">${r.contact || 'No contact'} · ${r.email || ''}</div>
+                        </div>
+                        <button class="btn btn-sm btn-warning" onclick="chooseRiderForDelivery(${r.riderID})">
+                            <i class=\"fas fa-motorcycle\"></i> Assign
+                        </button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Load riders failed', e);
+                list.innerHTML = '<div style="padding:1rem;color:#c00;">Failed to load riders</div>';
+            }
+        }
+
+        function closeRiderSelectionModal() {
+            const modal = document.getElementById('riderSelectionModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function chooseRiderForDelivery(riderId) {
+            if (!riderModalDeliveryId) return;
+            assignDeliveryToRider(riderModalDeliveryId, riderId);
+            closeRiderSelectionModal();
+        }
+
+        async function assignDeliveryToRider(deliveryId, riderId) {
+            try {
+                const response = await fetch('/new_morebites/Api/Delivery/assign_rider.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        delivery_id: deliveryId,
+                        rider_id: riderId,
+                        notes: `Rider assigned on ${new Date().toLocaleString()}`
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    console.log('Rider assigned successfully');
+                    loadDeliveryOrders();
+                    loadAvailableRiders();
+                    loadDashboardStats();
+                } else {
+                    console.error('Error assigning rider:', data.message);
+                }
+            } catch (error) {
+                console.error('Error assigning rider:', error);
+            }
+        }
+
+        function contactRider(riderId) {
+            const rider = availableRiders.find(r => r.rider_id === riderId);
+            if (rider) {
+                alert(`Contacting ${rider.name}\nPhone: ${rider.phone}\n\nClick OK to call or copy the number.`);
+            }
+        }
+
+        function quickAssignRider(riderId) { /* Optional quick-assign kept for future */ }
+
+        function printReceipt(orderId) {
+            alert('Printing receipt for order #' + orderId);
+            // Here you would trigger the receipt printing
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target == modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // ===== Admin: Customer & Rider Management (Front-end) =====
+        let adminCustomers = [];
+        let adminRiders = [];
+        
+        // ===== Product Management Variables =====
+        let allProducts = [];
+        let filteredProducts = [];
+        let allCategories = [];
+        let isLoadingProducts = false;
+        let isLoadingCategories = false;
+        let fetchProductsTimeout;
+        let fetchCategoriesTimeout;
+
+        async function fetchCustomers(){
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/list_customers.php', { headers: { 'Accept':'application/json' } });
+                const data = await res.json();
+                if (data.success) {
+                    adminCustomers = data.data || [];
+                    renderCustomers();
+                }
+            } catch(e){ console.error('Fetch customers failed', e); }
+        }
+
+        async function fetchRiders(){
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/list_riders.php', { headers: { 'Accept':'application/json' } });
+                const data = await res.json();
+                if (data.success) {
+                    adminRiders = data.data || [];
+                    renderRiders();
+                }
+            } catch(e){ console.error('Fetch riders failed', e); }
+        }
+
+        function renderCustomers() {
+            const tbody = document.getElementById('customers-table-body-admin');
+            if (!tbody) return;
+            tbody.innerHTML = adminCustomers.map((c, idx) => `
+                <tr>
+                    <td>#${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.phone || '-'}</td>
+                    <td>${c.email || '-'}</td>
+                    <td>${c.address || '-'}</td>
+                    <td>${c.totalOrders ?? 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewCustomer('${c.id}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-warning btn-sm" onclick="openEditCustomerModal('${c.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRiders() {
+            const tbody = document.getElementById('riders-table-body-admin');
+            if (!tbody) return;
+            tbody.innerHTML = adminRiders.map(r => `
+                <tr>
+                    <td>#${r.id}</td>
+                    <td>${r.name}</td>
+                    <td>${r.contact || '-'}</td>
+                    <td>${r.email || '-'}</td>
+                    <td><span class="status-badge ${r.active ? 'status-ready' : 'status-pending'}">${r.active ? 'Active' : 'Inactive'}</span></td>
+                    <td>${r.currentOrder || '-'}</td>
+                    <td>${r.totalDeliveries ?? 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewRider('${r.id}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-warning btn-sm" onclick="openEditRiderModal('${r.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-secondary btn-sm" onclick="toggleRiderActive('${r.id}')"><i class="fas fa-toggle-${r.active ? 'on' : 'off'}"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Customer actions
+        function viewCustomer(id){
+            const c = adminCustomers.find(x => x.id === id);
+            if (!c) return;
+            showDetailsModal('Customer Details', [
+                ['Customer ID', c.id],
+                ['Full Name', c.name || '-'],
+                ['Phone', c.phone || '-'],
+                ['Email', c.email || '-'],
+                ['Address', c.address || '-'],
+                ['Total Orders', c.totalOrders ?? 0]
+            ]);
+        }
+        function deleteCustomer(id){
+            if (!confirm('Delete this customer?')) return;
+            const idx = adminCustomers.findIndex(x => x.id === id);
+            if (idx > -1) {
+                adminCustomers.splice(idx,1);
+                renderCustomers();
+            }
+        }
+
+        // Rider actions
+        function viewRider(id){
+            const r = adminRiders.find(x => x.id === id);
+            if (!r) return;
+            showDetailsModal('Rider Details', [
+                ['Rider ID', r.id],
+                ['Full Name', r.name || '-'],
+                ['Contact', r.contact || '-'],
+                ['Email', r.email || '-'],
+                ['Status', r.active ? 'Active' : 'Inactive'],
+                ['Current Order', r.currentOrder || '-'],
+                ['Total Deliveries', r.totalDeliveries ?? 0]
+            ]);
+        }
+
+        function showDetailsModal(title, items, imageHtml = ''){
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">${title}</h3>
+                        <span class="close" onclick="closeDetailsModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        ${imageHtml}
+                        <div class="order-details">
+                            ${items.map(([label, value]) => `
+                                <div class="detail-group">
+                                    <span class="detail-label">${label}:</span>
+                                    <span class="detail-value">${value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ecf0f1;">
+                            <button class="btn btn-primary" onclick="closeDetailsModal()">
+                                <i class="fas fa-times"></i> Close
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeDetailsModal();
+                }
+            });
+        }
+        
+        function closeDetailsModal() {
+            const modal = document.querySelector('.modal.active');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        function toggleRiderActive(id){
+            const r = adminRiders.find(x => x.id === id);
+            if (!r) return;
+            r.active = !r.active;
+            renderRiders();
+        }
+
+        // Modals: Customer
+        function openAddCustomerModal(){
+            openCustomerModal();
+        }
+        function openEditCustomerModal(id){
+            const c = adminCustomers.find(x => x.id === id);
+            openCustomerModal(c);
+        }
+        function openCustomerModal(customer){
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">${customer ? 'Edit' : 'Add'} Customer</h3>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="order-details">
+                            <div class="detail-group"><span class="detail-label">Full Name</span><input id="custName" type="text" value="${customer?.name || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Phone</span><input id="custPhone" type="text" value="${customer?.phone || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Email</span><input id="custEmail" type="email" value="${customer?.email || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Address</span><input id="custAddress" type="text" value="${customer?.address || ''}"/></div>
+                        </div>
+                        <div style="display:flex; gap:10px; justify-content:flex-end;">
+                            <button class="btn btn-success" onclick="saveCustomer('${customer?.id || ''}', this)">Save</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+        function saveCustomer(id, btn){
+            const modal = btn.closest('.modal');
+            const name = modal.querySelector('#custName').value.trim();
+            const phone = modal.querySelector('#custPhone').value.trim();
+            const email = modal.querySelector('#custEmail').value.trim();
+            const address = modal.querySelector('#custAddress').value.trim();
+            if (!name) { alert('Name is required'); return; }
+            if (id) {
+                const c = adminCustomers.find(x => x.id === id);
+                if (c) { c.name = name; c.phone = phone; c.email = email; c.address = address; }
+            } else {
+                const newId = `C${String(Math.floor(Math.random()*900)+100)}`;
+                adminCustomers.push({ id: newId, name, phone, email, address, totalOrders: 0 });
+            }
+            renderCustomers();
+            modal.remove();
+        }
+
+        // Modals: Rider
+        function openAddRiderModal(){
+            openRiderModal();
+        }
+        function openEditRiderModal(id){
+            const r = adminRiders.find(x => x.id === id);
+            openRiderModal(r);
+        }
+        function openRiderModal(rider){
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">${rider ? 'Edit' : 'Add'} Rider</h3>
+                        <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="order-details">
+                            <div class="detail-group"><span class="detail-label">Full Name</span><input id="riderName" type="text" value="${rider?.name || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Contact</span><input id="riderContact" type="text" value="${rider?.contact || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Email</span><input id="riderEmail" type="email" value="${rider?.email || ''}"/></div>
+                            <div class="detail-group"><span class="detail-label">Active</span><input id="riderActive" type="checkbox" ${rider?.active ? 'checked' : ''}/></div>
+                        </div>
+                        <div style="display:flex; gap:10px; justify-content:flex-end;">
+                            <button class="btn btn-success" onclick="saveRider('${rider?.id || ''}', this)">Save</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+        function saveRider(id, btn){
+            const modal = btn.closest('.modal');
+            const name = modal.querySelector('#riderName').value.trim();
+            const contact = modal.querySelector('#riderContact').value.trim();
+            const email = modal.querySelector('#riderEmail').value.trim();
+            const active = modal.querySelector('#riderActive').checked;
+            if (!name) { alert('Name is required'); return; }
+            if (id) {
+                const r = adminRiders.find(x => x.id === id);
+                if (r) { r.name = name; r.contact = contact; r.email = email; r.active = active; }
+            } else {
+                const newId = `R${String(Math.floor(Math.random()*900)+100)}`;
+                adminRiders.push({ id: newId, name, contact, email, active, currentOrder: '-', totalDeliveries: 0 });
+            }
+            renderRiders();
+            modal.remove();
+        }
+
+        
+        // ===== Product Management Functions =====
+        async function fetchProducts(){
+            if (isLoadingProducts) return;
+            isLoadingProducts = true;
+            console.log('Fetching products...');
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/list_products.php', { headers: { 'Accept':'application/json' } });
+                console.log('Response status:', res.status);
+                const data = await res.json();
+                console.log('Products API response:', data);
+                if (data.success) {
+                    allProducts = data.data || [];
+                    filteredProducts = [...allProducts];
+                    console.log('Products loaded:', allProducts.length);
+                    console.log('Sample product:', allProducts[0]);
+                    renderProducts(filteredProducts);
+                    // Don't call updateProductStats here - it will be called when categories are loaded
+                } else {
+                    console.log('API returned success: false, message:', data.message);
+                    allProducts = [];
+                    filteredProducts = [];
+                    renderProducts([]);
+                }
+            } catch(e){ 
+                console.error('Fetch products failed', e); 
+                allProducts = [];
+                filteredProducts = [];
+                renderProducts([]);
+            } finally {
+                isLoadingProducts = false;
+            }
+        }
+
+        async function fetchCategories(){
+            if (isLoadingCategories) return;
+            isLoadingCategories = true;
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/list_categories.php', { headers: { 'Accept':'application/json' } });
+                const data = await res.json();
+                if (data.success) {
+                    allCategories = data.data || [];
+                    renderCategories(allCategories);
+                    safeUpdateProductStats();
+                } else {
+                    allCategories = [];
+                    renderCategories([]);
+                    safeUpdateProductStats();
+                }
+            } catch(e){ 
+                console.error('Fetch categories failed', e); 
+                allCategories = [];
+                renderCategories([]);
+                safeUpdateProductStats();
+            } finally {
+                isLoadingCategories = false;
+            }
+        }
+
+
+        function renderProducts(products) {
+            const grid = document.getElementById('products-grid');
+            console.log('Rendering products:', products.length, 'Grid element:', grid);
+            if (!grid) {
+                console.error('Products grid element not found!');
+                return;
+            }
+            
+            if (products.length === 0) {
+                console.log('No products to render, showing empty state');
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #6c757d;">
+                        <i class="fas fa-pizza-slice" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <h4>No products found</h4>
+                        <p>Add your first product to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="window.productManager.openProductDetails(${JSON.stringify(product).replace(/"/g, '&quot;')})" style="
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    border: 1px solid #e1e8ed;
+                " onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.15)'" 
+                   onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.1)'">
+                    <div style="position: relative; height: 200px; overflow: hidden;">
+                        ${product.ImagePath ? 
+                            `<img src="/new_morebites/${product.ImagePath}" alt="${product.ProductName}" style="width: 100%; height: 100%; object-fit: cover;">` :
+                            `<div style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white;">
+                                <i class="fas fa-pizza-slice" style="font-size: 3rem; opacity: 0.7;"></i>
+                            </div>`
+                        }
+                        <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: white; padding: 6px 12px; border-radius: 15px; font-size: 0.9rem; font-weight: 600;">
+                            ₱${Number(product.Price).toFixed(2)}
+                        </div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.2rem; font-weight: 600; color: #2c3e50; line-height: 1.3;">${product.ProductName}</h4>
+                        <p style="margin: 0 0 15px 0; color: #7f8c8d; font-size: 0.9rem; line-height: 1.4;">${product.Description ? (product.Description.length > 80 ? product.Description.substring(0, 80) + '...' : product.Description) : 'No description'}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                            <span style="background: #e8f4fd; color: #2980b9; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                                ${product.CategoryName || 'No Category'}
+                            </span>
+                            ${product.SizeName ? `<span style="background: #f0f0f0; color: #666; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem;">${product.SizeName}</span>` : ''}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <span style="background: ${product.Status === 'Active' ? '#d4edda' : product.Status === 'Discontinued' ? '#f8d7da' : '#fff3cd'}; color: ${product.Status === 'Active' ? '#155724' : product.Status === 'Discontinued' ? '#721c24' : '#856404'}; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                                ${product.Status || 'Active'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCategories(categories){
+            const buttonsContainer = document.getElementById('categories-buttons');
+            const managementTableBody = document.getElementById('categoryManagementTableBody');
+            const select = document.getElementById('category-filter');
+            const productCategorySelect = document.getElementById('productCategory');
+            
+            // Render as buttons
+            if (buttonsContainer) {
+                buttonsContainer.innerHTML = categories.map(c => `
+                    <button class="category-btn" onclick="filterByCategory(${c.CategoryID})" style="
+                        background: white;
+                        border: 2px solid #e1e8ed;
+                        color: #2c3e50;
+                        padding: 10px 15px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 14px;
+                    " onmouseover="this.style.borderColor='#667eea'; this.style.background='#f8f9ff'" 
+                       onmouseout="this.style.borderColor='#e1e8ed'; this.style.background='white'">
+                        <span>${c.CategoryName}</span>
+                        <span class="category-count" style="background: #e1e8ed; color: #2c3e50; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">${getProductCountByCategory(c.CategoryID)}</span>
+                    </button>
+                `).join('');
+            }
+            
+            // Render management table
+            if (managementTableBody) {
+                managementTableBody.innerHTML = categories.map(c => `
+                    <tr>
+                        <td>${c.CategoryID}</td>
+                        <td>${c.CategoryName}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.CategoryID})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            // Update dropdowns
+            if (select) {
+                const current = select.value;
+                select.innerHTML = '<option value="all">All Categories</option>' + categories.map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+                if (current) select.value = current;
+            }
+            if (productCategorySelect) {
+                productCategorySelect.innerHTML = '<option value="">Select Category</option>' + categories.map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+            }
+        }
+        
+        function getProductCountByCategory(categoryId) {
+            return allProducts.filter(p => p.CategoryID == categoryId).length;
+        }
+        
+        function filterProductsByCategory(categoryId) {
+            if (categoryId === 'all') {
+                filteredProducts = [...allProducts];
+            } else {
+                filteredProducts = allProducts.filter(p => p.CategoryID == categoryId);
+            }
+            renderProducts(filteredProducts);
+            
+            // Update category filter dropdown
+            const categoryFilter = document.getElementById('category-filter');
+            if (categoryFilter) {
+                categoryFilter.value = categoryId;
+            }
+        }
+        
+        function openCategoryManagement() {
+            document.getElementById('categoryManagementModal').classList.add('active');
+        }
+        
+        function closeCategoryManagementModal() {
+            document.getElementById('categoryManagementModal').classList.remove('active');
+        }
+        
+        // Image preview function
+        function previewImage(input) {
+            const preview = document.getElementById('previewImg');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.style.display = 'none';
+                placeholder.style.display = 'flex';
+            }
+        }
+        
+        // Size-based pricing using area ratio (πr^2) from a 9" Regular base
+        function getDiameterForOption(option){
+            if (!option) return 9; // default Regular
+            // Prefer explicit data attribute
+            const dAttr = parseFloat(option.getAttribute('data-diameter'));
+            if (!isNaN(dAttr) && dAttr > 0) return dAttr;
+            // Fallback: infer from text content
+            const label = (option.textContent || option.innerText || '').toLowerCase();
+            if (label.includes('overload') || label.includes('supreme') || label.includes('xl') || label.includes('extra')) return 18;
+            if (label.includes('large')) return 15;
+            if (label.includes('medium')) return 12;
+            if (label.includes('regular')) return 9;
+            if (label.includes('small')) return 9; // treat Small/Regular as 9"
+            // Last fallback: multiplier if provided
+            const m = parseFloat(option.getAttribute('data-multiplier'));
+            if (!isNaN(m) && m > 0) return 9 * Math.sqrt(m);
+            return 9;
+        }
+
+        function updatePriceBasedOnSize() {
+            const baseInput = document.getElementById('basePrice');
+            const finalInput = document.getElementById('productPrice');
+            const sizeSelect = document.getElementById('productSize');
+            if (!baseInput || !finalInput || !sizeSelect) return;
+            const basePrice = parseFloat(baseInput.value) || 0;
+            const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+            const diameter = getDiameterForOption(selectedOption);
+            const regularDiameter = 9; // Regular baseline
+            const multiplier = Math.pow(diameter / regularDiameter, 2);
+            const finalPrice = basePrice * multiplier;
+            finalInput.value = isFinite(finalPrice) ? finalPrice.toFixed(2) : '0.00';
+        }
+
+        // Ensure size options carry diameter meta and wire listeners
+        function initSizePricingBindings(){
+            const sizeSelect = document.getElementById('productSize');
+            const baseInput = document.getElementById('basePrice');
+            const finalInput = document.getElementById('productPrice');
+            if (!sizeSelect || !baseInput || !finalInput) return;
+            Array.from(sizeSelect.options).forEach(opt => {
+                const lbl = (opt.textContent || opt.innerText || '').toLowerCase();
+                if (!opt.getAttribute('data-diameter')){
+                    if (lbl.includes('overload') || lbl.includes('supreme') || lbl.includes('xl') || lbl.includes('extra')) opt.setAttribute('data-diameter','18');
+                    else if (lbl.includes('large')) opt.setAttribute('data-diameter','15');
+                    else if (lbl.includes('medium')) opt.setAttribute('data-diameter','12');
+                    else opt.setAttribute('data-diameter','9');
+                }
+            });
+            sizeSelect.onchange = updatePriceBasedOnSize;
+            baseInput.oninput = updatePriceBasedOnSize;
+            updatePriceBasedOnSize();
+        }
+
+        function viewProduct(p){
+            const imageHtml = p.ImagePath ? 
+                `<div style="text-align: center; margin-bottom: 20px;">
+                    <img src="../../${p.ImagePath}" alt="${p.ProductName}" style="max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                </div>` : 
+                `<div style="text-align: center; margin-bottom: 20px; color: #6c757d;">
+                    <i class="fas fa-image" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <p>No image available</p>
+                </div>`;
+            
+            showDetailsModal('Product Details', [
+                ['Product ID', p.ProductID],
+                ['Name', p.ProductName],
+                ['Category', p.CategoryName || '-'],
+                ['Size', p.SizeName || '-'],
+                ['Price', `₱${Number(p.Price).toFixed(2)}`],
+                ['Description', p.Description || '-']
+            ], imageHtml);
+        }
+
+        // Hook modals to API
+        // Product Manager Object - All product management functions
+        window.productManager = window.productManager || {};
+        
+        window.productManager.openAddProductModal = function(){
+            console.log('Opening add product modal...');
+            const modal = document.getElementById('productModal');
+            if (!modal) {
+                console.error('Product modal not found!');
+                alert('Product modal not found!');
+                return;
+            }
+            
+            modal.classList.add('active');
+            document.getElementById('productModalTitle').textContent = 'Add Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productForm').dataset.productId = '';
+            
+            // Reset image preview
+            const preview = document.getElementById('previewImg');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            if (preview) preview.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'flex';
+            
+            console.log('Product modal opened successfully');
+            // Bind size pricing for Add
+            initSizePricingBindings();
+        };
+        function openEditProductModal(p){
+            console.log('Opening edit modal for product:', p);
+            
+            // Check if product object is valid
+            if (!p || !p.ProductID) {
+                console.error('Invalid product object:', p);
+                alert('Error: Invalid product data');
+                return;
+            }
+            
+            document.getElementById('productModal').classList.add('active');
+            document.getElementById('productModalTitle').textContent = 'Edit Product';
+            document.getElementById('productForm').dataset.productId = p.ProductID;
+            document.getElementById('productName').value = p.ProductName || '';
+            document.getElementById('productDescription').value = p.Description || '';
+            if (document.getElementById('productCategory')) document.getElementById('productCategory').value = p.CategoryID || '';
+            if (document.getElementById('productStatus')) document.getElementById('productStatus').value = p.Status || 'Active';
+            
+            // Handle size and pricing
+            if (document.getElementById('productSize')) {
+                document.getElementById('productSize').value = p.SizeID || '';
+                // Calculate base price from current price and size
+                const currentPrice = parseFloat(p.Price) || 0;
+                const sizeSelect = document.getElementById('productSize');
+                const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+                const multiplier = selectedOption ? parseFloat(selectedOption.getAttribute('data-multiplier')) || 1 : 1;
+                const basePrice = currentPrice / multiplier;
+                document.getElementById('basePrice').value = basePrice.toFixed(2);
+                document.getElementById('productPrice').value = currentPrice.toFixed(2);
+            }
+            
+            // Handle existing image
+            const preview = document.getElementById('previewImg');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            if (p.ImagePath) {
+                preview.src = '../../' + p.ImagePath;
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            } else {
+                preview.style.display = 'none';
+                if (placeholder) placeholder.style.display = 'flex';
+            }
+            // Bind size pricing for Edit
+            initSizePricingBindings();
+        }
+        window.productManager.saveProduct = async function(){
+            const form = document.getElementById('productForm');
+            const productId = form.dataset.productId;
+            const imageFile = document.getElementById('productImage').files[0];
+            
+            let imagePath = '';
+            let imageName = '';
+            let imageType = '';
+            let imageSize = 0;
+            
+            // Upload image if file is selected
+            if (imageFile) {
+                try {
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+                    
+                    const uploadRes = await fetch('/new_morebites/Api/master_files/upload_image.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const uploadData = await uploadRes.json();
+                    
+                    if (uploadData.success) {
+                        imagePath = uploadData.imagePath;
+                        imageName = uploadData.imageName;
+                        imageType = uploadData.imageType;
+                        imageSize = uploadData.imageSize;
+                    } else {
+                        alert(uploadData.message || 'Failed to upload image');
+                        return;
+                    }
+                } catch(e) {
+                    console.error('Image upload failed', e);
+                    alert('Failed to upload image: ' + e.message);
+                    return;
+                }
+            }
+            
+            const payload = {
+                ProductName: document.getElementById('productName').value.trim(),
+                Price: parseFloat(document.getElementById('productPrice').value),
+                Description: document.getElementById('productDescription').value.trim(),
+                ImagePath: imagePath,
+                ImageName: imageName,
+                ImageType: imageType,
+                ImageSize: imageSize,
+                CategoryID: parseInt(document.getElementById('productCategory').value) || null,
+                SizeID: document.getElementById('productSize').value ? parseInt(document.getElementById('productSize').value) : null,
+                Status: document.getElementById('productStatus').value || 'Active'
+            };
+            const url = productId ? '/new_morebites/Api/master_files/update_product.php' : '/new_morebites/Api/master_files/create_product.php';
+            if (productId) payload.ProductID = parseInt(productId);
+            try{
+                const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(payload) });
+                
+                // Check if response is ok
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`);
+                }
+                
+                // Get response text first to check if it's valid JSON
+                const responseText = await res.text();
+                console.log('API Response Status:', res.status);
+                console.log('API Response Headers:', res.headers);
+                console.log('API Response Text:', responseText);
+                
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch (jsonError) {
+                    console.error('JSON Parse Error:', jsonError);
+                    console.error('Response was not JSON:', responseText);
+                    
+                    // Check if it's a PHP error
+                    if (responseText.includes('<br />') || responseText.includes('<b>')) {
+                        alert('Server error detected. Please check the server logs. The response contains HTML error messages instead of JSON.');
+                    } else {
+                        alert('Server returned invalid response. Please check the console for details.');
+                    }
+                    return;
+                }
+                
+                if (data.success) {
+                    closeProductModal();
+                    debouncedFetchProducts();
+                    alert('Product saved successfully!');
+                } else { 
+                    alert(data.message || 'Failed to save product'); 
+                }
+            } catch(e){ 
+                console.error('Save product failed', e); 
+                alert('Failed to save product: ' + e.message);
+            }
+        };
+        
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+        async function deleteProduct(productId){
+            console.log('Deleting product with ID:', productId);
+            if (!confirm('Delete this product?')) return;
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/delete_product.php', { method:'POST', headers:{ 'Content-Type':'application/json','Accept':'application/json' }, body: JSON.stringify({ ProductID: productId }) });
+                const data = await res.json();
+                if (data.success) { 
+                    console.log('Product deleted successfully');
+                    debouncedFetchProducts(); 
+                    alert('Product deleted successfully!');
+                }
+                else { 
+                    console.error('Delete failed:', data.message);
+                    alert(data.message || 'Failed to delete product'); 
+                }
+            } catch(e){ 
+                console.error('Delete product failed', e); 
+                alert('Failed to delete product: ' + e.message);
+            }
+        }
+
+        // Product Details Modal Functions
+        // Cache busting: v2.0 - Fixed null product reference issue
+        let currentProduct = null;
+
+        function openProductDetails(product) {
+            console.log('Opening product details for:', product);
+            console.log('Product ProductID:', product.ProductID);
+            console.log('Product ProductName:', product.ProductName);
+            
+            currentProduct = product;
+            document.getElementById('productDetailsModal').classList.add('active');
+            
+            // Populate modal with product data
+            document.getElementById('productDetailsID').textContent = product.ProductID;
+            document.getElementById('productDetailsName').textContent = product.ProductName;
+            document.getElementById('productDetailsCategory').textContent = product.CategoryName || 'No Category';
+            document.getElementById('productDetailsSize').textContent = product.SizeName || 'No Size';
+            document.getElementById('productDetailsPrice').textContent = `₱${Number(product.Price).toFixed(2)}`;
+            document.getElementById('productDetailsDescription').textContent = product.Description || 'No Description';
+            
+            // Set product image
+            const img = document.getElementById('productDetailsImage');
+            if (product.ImagePath) {
+                img.src = '/new_morebites/' + product.ImagePath;
+                img.style.display = 'block';
+            } else {
+                img.src = '';
+                img.style.display = 'none';
+            }
+            
+            console.log('Product details modal populated, currentProduct set to:', currentProduct);
+            console.log('currentProduct.ProductID:', currentProduct ? currentProduct.ProductID : 'null');
+        }
+
+        function closeProductDetailsModal() {
+            document.getElementById('productDetailsModal').classList.remove('active');
+            currentProduct = null;
+        }
+
+        function editProductFromDetails() {
+            console.log('Edit button clicked, currentProduct:', currentProduct);
+            console.log('currentProduct type:', typeof currentProduct);
+            console.log('currentProduct is null:', currentProduct === null);
+            console.log('currentProduct is undefined:', currentProduct === undefined);
+            
+            if (!currentProduct) {
+                console.error('No current product available for editing');
+                alert('Error: No product selected for editing');
+                return;
+            }
+            
+            console.log('currentProduct.ProductID:', currentProduct.ProductID);
+            console.log('currentProduct.ProductName:', currentProduct.ProductName);
+            
+            // Store the product before closing the modal
+            const productToEdit = currentProduct;
+            console.log('productToEdit stored:', productToEdit);
+            
+            closeProductDetailsModal();
+            openEditProductModal(productToEdit);
+        }
+
+        function deleteProductFromDetails() {
+            console.log('Delete button clicked, currentProduct:', currentProduct);
+            if (!currentProduct) {
+                console.error('No current product available for deletion');
+                alert('Error: No product selected for deletion');
+                return;
+            }
+            
+            console.log('currentProduct.ProductID:', currentProduct.ProductID);
+            
+            // Store the product ID before closing the modal
+            const productIdToDelete = currentProduct.ProductID;
+            closeProductDetailsModal();
+            deleteProduct(productIdToDelete);
+        }
+
+        window.productManager.openAddCategoryModal = function(){
+            console.log('Opening add category modal...');
+            const modal = document.getElementById('categoryModal');
+            if (!modal) {
+                console.error('Category modal not found!');
+                alert('Category modal not found!');
+                return;
+            }
+            
+            modal.classList.add('active');
+            document.getElementById('categoryModalTitle').textContent = 'Add Category';
+            document.getElementById('categoryForm').reset();
+            console.log('Category modal opened successfully');
+        };
+        window.productManager.saveCategory = async function(){
+            const name = document.getElementById('categoryName').value.trim();
+            if (!name) { alert('Category name is required'); return; }
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/create_category.php', { method:'POST', headers:{ 'Content-Type':'application/json','Accept':'application/json' }, body: JSON.stringify({ CategoryName: name }) });
+                const data = await res.json();
+                if (data.success) {
+                    closeCategoryModal();
+                    debouncedFetchCategories();
+                } else { alert(data.message || 'Failed to add category'); }
+            } catch(e){ console.error('Create category failed', e); }
+        };
+
+        // Additional product management functions
+        window.productManager.openEditProductModal = function(product) {
+            document.getElementById('productModal').classList.add('active');
+            document.getElementById('productModalTitle').textContent = 'Edit Product';
+            
+            // Populate form with product data
+            document.getElementById('productName').value = product.ProductName;
+            document.getElementById('productPrice').value = product.Price;
+            document.getElementById('productDescription').value = product.Description || '';
+            document.getElementById('productCategory').value = product.CategoryID;
+            document.getElementById('productSize').value = product.SizeID || '';
+            document.getElementById('productForm').dataset.productId = product.ProductID;
+            
+            // Show current image if exists
+            if (product.ImagePath) {
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `<img src="/new_morebites/${product.ImagePath}" style="max-width: 200px; max-height: 200px; border-radius: 8px;">`;
+            }
+        };
+
+        window.productManager.deleteProduct = async function(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            try {
+                const res = await fetch('/new_morebites/Api/master_files/delete_product.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ProductID: productId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Product deleted successfully');
+                    fetchProducts(); // Refresh the product list
+                } else {
+                    alert('Failed to delete product: ' + data.message);
+                }
+            } catch(e) {
+                alert('Error: ' + e.message);
+            }
+        };
+
+        window.productManager.openProductDetails = function(product) {
+            console.log('ProductManager.openProductDetails called with:', product);
+            // Use the existing openProductDetails function
+            openProductDetails(product);
+        };
+
+        window.productManager.openCategoryManagement = function() {
+            console.log('Opening category management modal...');
+            const modal = document.getElementById('categoryManagementModal');
+            if (!modal) {
+                console.error('Category management modal not found!');
+                alert('Category management modal not found!');
+                return;
+            }
+            
+            modal.classList.add('active');
+            fetchCategories(); // Refresh categories when opening management
+            console.log('Category management modal opened successfully');
+        };
+        
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+        }
+        async function deleteCategory(categoryId){
+            if (!confirm('Delete this category?')) return;
+            try{
+                const res = await fetch('/new_morebites/Api/master_files/delete_category.php', { method:'POST', headers:{ 'Content-Type':'application/json','Accept':'application/json' }, body: JSON.stringify({ CategoryID: categoryId }) });
+                const data = await res.json();
+                if (data.success) { 
+                    debouncedFetchCategories(); 
+                    debouncedFetchProducts(); 
+                } else { alert(data.message || 'Failed to delete category'); }
+            } catch(e){ console.error('Delete category failed', e); }
+        }
+
+        // Debounced fetch functions to prevent rapid calls
+        function debouncedFetchProducts() {
+            if (fetchProductsTimeout) clearTimeout(fetchProductsTimeout);
+            fetchProductsTimeout = setTimeout(() => fetchProducts(), 100);
+        }
+        
+        function debouncedFetchCategories() {
+            if (fetchCategoriesTimeout) clearTimeout(fetchCategoriesTimeout);
+            fetchCategoriesTimeout = setTimeout(() => fetchCategories(), 100);
+        }
+
+        // Load data on dashboard load
+        console.log('Initializing dashboard...');
+        fetchCustomers();
+        fetchRiders();
+        debouncedFetchCategories();
+        debouncedFetchProducts();
+
+        // Real-time updates simulation
+        setInterval(() => {
+            const notificationBell = document.querySelector('.notification-count');
+            const currentCount = parseInt(notificationBell.textContent);
+            
+            if(Math.random() > 0.95) { // 5% chance every second
+                notificationBell.textContent = currentCount + 1;
+                
+                // Show notification (you could implement a proper notification system)
+                const notifications = [
+                    'New order received',
+                    'Order ready for delivery',
+                    'Payment confirmed',
+                    'Rider available'
+                ];
+                
+                console.log(notifications[Math.floor(Math.random() * notifications.length)]);
+            }
+        }, 1000);
+
+        // Profile dropdown
+        (function initProfileDropdown(){
+            const btn = document.getElementById('profileButton');
+            const menu = document.getElementById('profileMenu');
+            if (!btn || !menu) return;
+            btn.addEventListener('click', function(e){
+                e.stopPropagation();
+                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            });
+            document.addEventListener('click', function(){
+                if (menu.style.display === 'block') menu.style.display = 'none';
+            });
+        })();
+
+        function logout() {
+            try {
+                localStorage.removeItem('morebites_user');
+                sessionStorage.removeItem('morebites_user');
+            } catch (e) {}
+            window.location.href = '../../login.html';
+        }
+
+        // Product search and filter functionality
+        function initializeProductSearchAndFilter() {
+            const searchInput = document.getElementById('product-search');
+            const categoryFilter = document.getElementById('category-filter');
+            const sizeFilter = document.getElementById('size-filter');
+            const priceFilter = document.getElementById('price-filter');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    filterProducts();
+                });
+            }
+
+            if (categoryFilter) {
+                categoryFilter.addEventListener('change', function() {
+                    filterProducts();
+                });
+            }
+
+            if (sizeFilter) {
+                sizeFilter.addEventListener('change', function() {
+                    filterProducts();
+                });
+            }
+
+            if (priceFilter) {
+                priceFilter.addEventListener('change', function() {
+                    filterProducts();
+                });
+            }
+        }
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('product-search').value.toLowerCase();
+            const selectedCategory = document.getElementById('category-filter').value;
+            const selectedSize = document.getElementById('size-filter').value;
+            const selectedPrice = document.getElementById('price-filter').value;
+
+            filteredProducts = allProducts.filter(product => {
+                // Search filter
+                const matchesSearch = product.ProductName.toLowerCase().includes(searchTerm) ||
+                                    (product.Description && product.Description.toLowerCase().includes(searchTerm)) ||
+                                    (product.CategoryName && product.CategoryName.toLowerCase().includes(searchTerm));
+                
+                // Category filter
+                const matchesCategory = selectedCategory === 'all' || product.CategoryID == selectedCategory;
+                
+                // Size filter
+                const matchesSize = selectedSize === 'all' || product.SizeID == selectedSize;
+                
+                // Price filter
+                const price = parseFloat(product.Price);
+                let matchesPrice = true;
+                if (selectedPrice !== 'all') {
+                    switch(selectedPrice) {
+                        case '0-50': matchesPrice = price >= 0 && price <= 50; break;
+                        case '50-100': matchesPrice = price > 50 && price <= 100; break;
+                        case '100-200': matchesPrice = price > 100 && price <= 200; break;
+                        case '200+': matchesPrice = price > 200; break;
+                    }
+                }
+
+                return matchesSearch && matchesCategory && matchesSize && matchesPrice;
+            });
+
+            renderProducts(filteredProducts);
+            safeUpdateProductStats();
+        }
+
+        function filterByCategory(categoryId) {
+            // Update category filter dropdown
+            document.getElementById('category-filter').value = categoryId;
+            
+            // Remove active class from all category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            event.target.closest('.category-btn').classList.add('active');
+            
+            // Apply filters
+            filterProducts();
+        }
+
+        function updateProductStats() {
+            const totalProductsEl = document.getElementById('total-products');
+            const totalCategoriesEl = document.getElementById('total-categories');
+            const filteredProductsEl = document.getElementById('filtered-products');
+            
+            if (totalProductsEl) totalProductsEl.textContent = allProducts ? allProducts.length : 0;
+            if (totalCategoriesEl) totalCategoriesEl.textContent = allCategories ? allCategories.length : 0;
+            if (filteredProductsEl) filteredProductsEl.textContent = filteredProducts ? filteredProducts.length : 0;
+        }
+
+        function safeUpdateProductStats() {
+            // Only update stats if both products and categories are loaded
+            if (allProducts && allCategories) {
+                updateProductStats();
+            }
+        }
+
+        function exportProducts() {
+            alert('Export functionality will be implemented soon!');
+        }
+
+        function refreshProducts() {
+            console.log('Refreshing products data...');
+            fetchProducts();
+            fetchCategories();
+        }
+
+        // Add refresh button functionality
+        function addRefreshButton() {
+            const productsHeader = document.querySelector('.products-header');
+            if (productsHeader && !document.getElementById('refresh-products-btn')) {
+                const refreshBtn = document.createElement('button');
+                refreshBtn.id = 'refresh-products-btn';
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                refreshBtn.style.cssText = `
+                    background: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    margin-left: 10px;
+                    transition: background 0.3s ease;
+                `;
+                refreshBtn.onclick = refreshProducts;
+                refreshBtn.onmouseover = () => refreshBtn.style.background = '#218838';
+                refreshBtn.onmouseout = () => refreshBtn.style.background = '#28a745';
+                
+                productsHeader.appendChild(refreshBtn);
+            }
+        }
+
+
+        // Dashboard Statistics Functions
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/new_morebites/Api/Admin/dashboard_stats.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboardStats(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        function updateDashboardStats(stats) {
+            // Update overview stats
+            const statCards = document.querySelectorAll('.stat-card');
+            if (statCards.length >= 4) {
+                statCards[0].querySelector('.stat-value').textContent = stats.today_stats.orders;
+                statCards[1].querySelector('.stat-value').textContent = '₱' + stats.today_stats.revenue.toFixed(2);
+                statCards[2].querySelector('.stat-value').textContent = stats.order_counts.preparing;
+                statCards[3].querySelector('.stat-value').textContent = stats.order_counts.out_delivery;
+            }
+        }
+
+        // Recent Orders Functions
+        async function loadRecentOrders() {
+            try {
+                console.log('Loading recent orders...');
+                const response = await fetch('/new_morebites/Api/Orders/list_orders.php?limit=5');
+                const data = await response.json();
+                
+                console.log('Recent orders response:', data);
+                
+                if (data.success) {
+                    updateRecentOrdersTable(data.data);
+                } else {
+                    console.error('Failed to load recent orders:', data.message);
+                }
+            } catch (error) {
+                console.error('Error loading recent orders:', error);
+            }
+        }
+
+        function updateRecentOrdersTable(orders) {
+            const tbody = document.querySelector('#overview .table tbody');
+            if (!tbody) {
+                console.error('Recent orders table tbody not found');
+                return;
+            }
+            
+            console.log('Updating recent orders table with', orders.length, 'orders');
+
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-name">${order.CustomerName}</div>
+                            <div class="customer-email">${order.CustomerEmail || '-'}</div>
+                        </div>
+                    </td>
+                    <td>${order.CustomerPhone || '-'}</td>
+                    <td>
+                        <div class="time-info">
+                            <div class="order-time">${new Date(order.OrderDate).toLocaleTimeString()}</div>
+                            <div class="order-date">${new Date(order.OrderDate).toLocaleDateString()}</div>
+                        </div>
+                    </td>
+                    <td>₱${parseFloat(order.TotalAmount).toFixed(2)}</td>
+                    <td><span class="status-badge status-${order.StatusName.toLowerCase().replace(/\s+/g, '-')}">${order.StatusName}</span></td>
+                    <td>
+                        <div class="payment-info">
+                            <div class="payment-method">${order.PaymentMethod || 'Cash'}</div>
+                            ${order.PaymentDate ? `<div class="payment-date">${new Date(order.PaymentDate).toLocaleDateString()}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${order.StatusID === 1 ? `
+                                <button class="btn btn-success btn-sm" onclick="sendToKitchen(${order.OrderID})" title="Send to Kitchen">
+                                    <i class="fas fa-utensils"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Orders Management Functions
+        async function loadOrders() {
+            try {
+                console.log('Loading all orders...');
+                const response = await fetch('/new_morebites/Api/Orders/list_orders.php');
+                const data = await response.json();
+                
+                console.log('Orders response:', data);
+                
+                if (data.success) {
+                    window.__allOrders = data.data || [];
+                    updateOrdersTable(window.__allOrders);
+                } else {
+                    console.error('Failed to load orders:', data.message);
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        function updateOrdersTable(orders) {
+            const tbody = document.querySelector('#orders .table tbody');
+            if (!tbody) {
+                console.error('Orders table tbody not found');
+                return;
+            }
+            
+            console.log('Updating orders table with', orders.length, 'orders');
+
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-name">${order.CustomerName}</div>
+                            <div class="customer-email">${order.CustomerEmail || '-'}</div>
+                        </div>
+                    </td>
+                    <td>${order.CustomerPhone || '-'}</td>
+                    <td>
+                        <div class="address-info">
+                            <div class="address-text">${order.CustomerAddress || '-'}</div>
+                        </div>
+                    </td>
+                    <td>₱${parseFloat(order.TotalAmount).toFixed(2)}</td>
+                    <td><span class="status-badge status-${order.StatusName.toLowerCase().replace(/\s+/g, '-')}">${order.StatusName}</span></td>
+                    <td>
+                        <div class="payment-info">
+                            <div class="payment-method">${order.PaymentMethod || 'Cash'}</div>
+                            ${order.PaymentDate ? `<div class="payment-date">${new Date(order.PaymentDate).toLocaleDateString()}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="rider-info">
+                            <div class="rider-name">${order.RiderName || '-'}</div>
+                            ${order.RiderPhone ? `<div class="rider-phone">${order.RiderPhone}</div>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-info">
+                            <div class="order-date">${new Date(order.OrderDate).toLocaleDateString()}</div>
+                            <div class="order-time">${new Date(order.OrderDate).toLocaleTimeString()}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${order.StatusID === 1 ? `
+                                <button class="btn btn-success btn-sm" onclick="sendToKitchen(${order.OrderID})" title="Send to Kitchen">
+                                    <i class="fas fa-utensils"></i>
+                                </button>
+                            ` : ''}
+                            ${order.StatusID === 3 ? `
+                                <button class="btn btn-warning btn-sm" onclick="openRiderSelectionModal(${order.OrderID})" title="Assign Rider">
+                                    <i class="fas fa-motorcycle"></i>
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-info btn-sm" onclick="printReceipt(${order.OrderID})" title="Print Receipt">
+                                <i class="fas fa-print"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Client-side search and filter handlers
+        function applyOrdersFilters() {
+            const query = (document.getElementById('orders-search')?.value || '').trim().toLowerCase();
+            const filter = (document.getElementById('orders-filter')?.value || 'all');
+            const all = window.__allOrders || [];
+            const filtered = all.filter(order => {
+                const matchesQuery = !query || (
+                    String(order.OrderID).includes(query) ||
+                    (order.CustomerName || '').toLowerCase().includes(query) ||
+                    (order.CustomerEmail || '').toLowerCase().includes(query) ||
+                    (order.CustomerPhone || '').toLowerCase().includes(query)
+                );
+                let matchesStatus = true;
+                if (filter !== 'all') {
+                    const statusMap = {
+                        pending: 'pending',
+                        kitchen: 'preparing',
+                        ready: 'ready for delivery',
+                        delivery: 'out for delivery',
+                        delivered: 'delivered'
+                    };
+                    const normalized = (order.StatusName || '').toLowerCase();
+                    matchesStatus = normalized === statusMap[filter];
+                }
+                return matchesQuery && matchesStatus;
+            });
+            updateOrdersTable(filtered);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sb = document.getElementById('orders-search');
+            const fs = document.getElementById('orders-filter');
+            if (sb) sb.addEventListener('input', applyOrdersFilters);
+            if (fs) fs.addEventListener('change', applyOrdersFilters);
+            const newBtn = document.getElementById('new-order-btn');
+            if (newBtn) newBtn.addEventListener('click', openNewOrderModal);
+        });
+
+        // New Order modal and creation
+        async function openNewOrderModal() {
+            let modal = document.getElementById('new-order-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'new-order-modal';
+                modal.className = 'modal-overlay active';
+                modal.innerHTML = `
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3>Create New Order</h3>
+                            <button class="close-btn" id="new-order-close">&times;</button>
+                        </div>
+                        <div class="modal-body" style="display:grid; grid-template-columns: 320px 1fr; gap:16px; max-height:70vh; overflow:auto;">
+                            <div>
+                                <h4>Customer Details</h4>
+                                <input id="no-customer-id" type="text" placeholder="Customer ID (required)" style="width:100%; margin-bottom:8px;" />
+                                <input id="no-address" type="text" placeholder="Delivery address" style="width:100%; margin-bottom:8px;" />
+                                <input id="no-contact" type="text" placeholder="Contact number" style="width:100%; margin-bottom:8px;" />
+                                <textarea id="no-notes" placeholder="Special instructions" style="width:100%; height:70px;"></textarea>
+                                <h4 style="margin-top:16px;">Payment</h4>
+                                <select id="no-payment" style="width:100%;">
+                                    <option value="Cash">Cash</option>
+                                    <option value="GCash">GCash</option>
+                                    <option value="Card">Card</option>
+                                </select>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content: space-between; align-items:center;">
+                                    <h4>Products</h4>
+                                    <input id="no-product-search" type="text" placeholder="Search products..." style="max-width:240px;">
+                                </div>
+                                <div id="no-products" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap:12px; margin-top:12px;"></div>
+                                <h4 style="margin-top:16px;">Items</h4>
+                                <div id="no-items"></div>
+                                <div style="display:flex; justify-content: flex-end; gap:16px; align-items:center; margin-top:8px;">
+                                    <div><strong>Total:</strong> <span id="no-total">₱0.00</span></div>
+                                    <button id="no-submit" class="btn btn-primary">Create Order</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                document.body.appendChild(modal);
+
+                modal.addEventListener('click', (e) => {
+                    if (e.target.id === 'new-order-modal' || e.target.id === 'new-order-close') closeNewOrderModal();
+                });
+            } else {
+                modal.classList.add('active');
+            }
+
+            // Load products
+            const products = await fetch('/new_morebites/Api/master_files/list_products.php').then(r=>r.json()).then(j=>j.success?j.data:[]).catch(()=>[]);
+            let noAllProducts = products;
+            const productsContainer = document.getElementById('no-products');
+            const itemsContainer = document.getElementById('no-items');
+            const totalEl = document.getElementById('no-total');
+            const items = [];
+
+            function renderNOProducts(list) {
+                productsContainer.innerHTML = list.map(p => `
+                    <div style="border:1px solid #e5e7eb; border-radius:8px; padding:8px; cursor:pointer;">
+                        <div style="font-weight:600;">${p.ProductName}</div>
+                        <div style="color:#6b7280; font-size:12px;">₱${parseFloat(p.Price||0).toFixed(2)}</div>
+                        <button data-id="${p.ProductID}" class="btn btn-sm btn-success" style="margin-top:6px; width:100%;">Add</button>
+                    </div>`).join('');
+            }
+
+            function renderNOItems() {
+                itemsContainer.innerHTML = items.map((it, idx) => `
+                    <div style="display:flex; align-items:center; justify-content: space-between; border-bottom:1px solid #eee; padding:6px 0;">
+                        <div>${it.name}</div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button data-idx="${idx}" data-act="dec" class="btn btn-sm btn-secondary">-</button>
+                            <span>${it.qty}</span>
+                            <button data-idx="${idx}" data-act="inc" class="btn btn-sm btn-secondary">+</button>
+                            <span>₱${(it.price*it.qty).toFixed(2)}</span>
+                            <button data-idx="${idx}" data-act="rm" class="btn btn-sm btn-danger">Remove</button>
+                        </div>
+                    </div>`).join('');
+                const total = items.reduce((s, it) => s + it.price*it.qty, 0);
+                totalEl.textContent = `₱${total.toFixed(2)}`;
+            }
+
+            renderNOProducts(noAllProducts);
+            renderNOItems();
+
+            productsContainer.addEventListener('click', (e) => {
+                const id = e.target?.dataset?.id; if (!id) return;
+                const p = noAllProducts.find(x=>String(x.ProductID)===String(id));
+                if (!p) return;
+                const exist = items.find(x=>x.id===p.ProductID);
+                if (exist) exist.qty += 1; else items.push({id:p.ProductID, name:p.ProductName, price:parseFloat(p.Price||0), qty:1});
+                renderNOItems();
+            });
+
+            itemsContainer.addEventListener('click', (e) => {
+                const idx = e.target?.dataset?.idx; const act = e.target?.dataset?.act; if (idx===undefined) return;
+                const i = Number(idx);
+                if (act==='inc') items[i].qty += 1;
+                else if (act==='dec') { items[i].qty = Math.max(1, items[i].qty-1); }
+                else if (act==='rm') { items.splice(i,1); }
+                renderNOItems();
+            });
+
+            const ps = document.getElementById('no-product-search');
+            ps.addEventListener('input', () => {
+                const q = ps.value.trim().toLowerCase();
+                renderNOProducts(!q ? products : products.filter(p => (p.ProductName||'').toLowerCase().includes(q)));
+            });
+
+            document.getElementById('no-submit').onclick = async () => {
+                const customerId = document.getElementById('no-customer-id').value.trim();
+                const delivery_address = document.getElementById('no-address').value.trim();
+                const contact_number = document.getElementById('no-contact').value.trim();
+                const special_instructions = document.getElementById('no-notes').value.trim();
+                const payment_method = document.getElementById('no-payment').value;
+                if (!customerId) { alert('Customer ID is required'); return; }
+                if (items.length === 0) { alert('Add at least one product'); return; }
+                const total_amount = items.reduce((s, it) => s + it.price*it.qty, 0);
+                const payload = {
+                    customer_id: Number(customerId),
+                    order_items: items.map(it => ({ product_id: it.id, quantity: it.qty })),
+                    total_amount,
+                    payment_method,
+                    delivery_address,
+                    contact_number,
+                    special_instructions
+                };
+                try {
+                    const res = await fetch('/new_morebites/Api/Orders/create_order.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const j = await res.json();
+                    if (j.success) {
+                        alert('Order created successfully');
+                        closeNewOrderModal();
+                        loadOrders();
+                    } else {
+                        alert('Failed to create order: ' + (j.message||'Unknown error'));
+                    }
+                } catch (e) {
+                    alert('Error creating order: ' + e.message);
+                }
+            };
+        }
+
+        function closeNewOrderModal() {
+            const modal = document.getElementById('new-order-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        // Kitchen Management Functions
+        async function loadKitchenOrders() {
+            try {
+                const response = await fetch('/new_morebites/Api/Kitchen/list_kitchen_orders.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateKitchenTable(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading kitchen orders:', error);
+            }
+        }
+
+        function updateKitchenTable(orders) {
+            const tbody = document.querySelector('#kitchen .table tbody');
+            if (!tbody) {
+                console.error('Kitchen table tbody not found');
+                return;
+            }
+            
+            console.log('Updating kitchen table with', orders.length, 'orders');
+
+            tbody.innerHTML = orders.map(order => {
+                // Get product names from order items
+                const productNames = order.items ? order.items.map(item => 
+                    `${item.ProductName} (${item.Quantity}x)`
+                ).join(', ') : 'No items';
+                
+                return `
+                <tr>
+                    
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-name">${order.CustomerName}</div>
+                            <div class="customer-phone">${order.CustomerPhone || '-'}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="products-info">
+                            <div class="products-list">${productNames}</div>
+                            <div class="order-total">Total: ₱${parseFloat(order.TotalAmount).toFixed(2)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="chef-info">
+                            <div class="chef-name">${order.ChefName || 'Not Assigned'}</div>
+                        </div>
+                    </td>
+                    <td><span class="status-badge status-${order.StatusName.toLowerCase().replace(/\s+/g, '-')}">${order.StatusName}</span></td>
+                    <td>
+                        <div class="time-info">
+                            <div class="order-time">${new Date(order.OrderDate).toLocaleTimeString()}</div>
+                            <div class="order-date">${new Date(order.OrderDate).toLocaleDateString()}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${order.StatusID === 1 ? `
+                                <button class="btn btn-success btn-sm" onclick="updateKitchenStatus(${order.KitchenID}, 2)">
+                                    Start Prep
+                                </button>
+                            ` : ''}
+                            ${order.StatusID === 2 ? `
+                                <button class="btn btn-warning btn-sm" onclick="updateKitchenStatus(${order.KitchenID}, 3)">
+                                    Mark Ready
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // Delivery Management Functions
+        let availableRiders = [];
+        let deliveryOrders = [];
+        let currentDeliveryOrder = null;
+
+        async function loadDeliveryOrders() {
+            try {
+                const response = await fetch('/new_morebites/Api/Delivery/list_delivery_orders.php');
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    deliveryOrders = data.data;
+                    updateDeliveryTable(data.data);
+                } else {
+                    // No delivery orders in database, show empty state
+                    deliveryOrders = [];
+                    updateDeliveryTable([]);
+                }
+            } catch (error) {
+                console.error('Error loading delivery orders:', error);
+                // Show empty state if there's an error
+                deliveryOrders = [];
+                updateDeliveryTable([]);
+            }
+        }
+
+        async function loadAvailableRiders() {
+            try {
+                // Connect to the actual rider database
+                const response = await fetch('/new_morebites/Api/master_files/list_riders.php');
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    // Convert the database format to our expected format
+                    availableRiders = data.data.map(rider => ({
+                        rider_id: rider.riderID,
+                        user_id: rider.userID,
+                        name: rider.name,
+                        phone: rider.contact,
+                        email: rider.email,
+                        is_online: true, // Assume all riders are online for now
+                        current_deliveries: 0, // Will be updated when we have delivery data
+                        total_deliveries: 0, // Will be updated when we have delivery data
+                        available: true
+                    }));
+                    
+                    console.log('Loaded riders from database:', availableRiders);
+                } else {
+                    console.log('No riders found in database, using empty array');
+                    availableRiders = [];
+                }
+            } catch (error) {
+                console.error('Error loading riders from database:', error);
+                availableRiders = [];
+            }
+            
+            // Update the available riders table
+            updateAvailableRidersTable();
+        }
+
+        function updateAvailableRidersTable() {
+            const tbody = document.getElementById('availableRidersTableBody');
+            if (!tbody) return;
+
+            if (availableRiders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No available riders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = availableRiders.map(rider => `
+                <tr>
+                    <td>${rider.name}</td>
+                    <td>${rider.phone}</td>
+                    <td><span class="status-badge ${rider.is_online ? 'status-ready' : 'status-pending'}">${rider.is_online ? 'Available' : 'Offline'}</span></td>
+                    <td>${rider.current_deliveries > 0 ? `#${rider.current_deliveries}` : '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="contactRider(${rider.rider_id})" title="Contact Rider">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            ${rider.is_online && rider.current_deliveries === 0 ? `
+                                <button class="btn btn-success btn-sm" onclick="quickAssignRider(${rider.rider_id})" title="Quick Assign">
+                                    <i class="fas fa-motorcycle"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDeliveryTable(orders) {
+            const tbody = document.getElementById('deliveryOrdersTableBody');
+            if (!tbody) return;
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No delivery orders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    
+                    <td>${order.CustomerName || 'N/A'}</td>
+                    <td>${order.CustomerAddress || 'N/A'}</td>
+                    <td>${order.RiderName || 'Unassigned'}</td>
+                    <td><span class="status-badge status-${order.StatusName ? order.StatusName.toLowerCase().replace(/\s+/g, '-') : 'pending'}">${order.StatusName || 'Pending'}</span></td>
+                    <td>${order.CustomerPhone || 'N/A'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${!order.RiderID ? `
+                                <button class="btn btn-success btn-sm" onclick="assignRiderToDelivery(${order.DeliveryID || order.OrderID})" title="Assign Rider">
+                                    <i class="fas fa-motorcycle"></i> Assign
+                                </button>
+                            ` : ''}
+                            ${order.StatusID === 4 ? `
+                                <button class="btn btn-warning btn-sm" onclick="updateDeliveryStatus(${order.DeliveryID || order.OrderID}, 5)" title="Mark Delivered">
+                                    <i class="fas fa-check"></i> Delivered
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Enhanced Order Functions
+        async function sendToKitchenAPI(orderId) {
+            try {
+                const response = await fetch('/new_morebites/Api/Orders/update_order_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        order_id: orderId,
+                        status_id: 2
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Order sent to kitchen successfully!');
+                    loadOrders();
+                    loadRecentOrders();
+                    closeModal(); // Close the modal after successful update
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error sending to kitchen:', error);
+                alert('Error sending order to kitchen');
+            }
+        }
+
+        async function updateDeliveryStatus(deliveryId, statusId) {
+            try {
+                const response = await fetch('/new_morebites/Api/Delivery/update_delivery_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        delivery_id: deliveryId,
+                        status_id: statusId,
+                        notes: `Status updated to ${statusId === 5 ? 'Delivered' : 'Out for Delivery'} on ${new Date().toLocaleString()}`
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Delivery status updated successfully!');
+                    loadDeliveryOrders();
+                    loadDashboardStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error updating delivery status:', error);
+                alert('Error updating delivery status');
+            }
+        }
+
+        async function assignToRiderAPI(orderId, riderName) {
+            try {
+                // For now, just update the order status to "Out for Delivery"
+                const response = await fetch('/new_morebites/Api/Orders/update_order_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        order_id: orderId,
+                        status_id: 4 // Out for Delivery
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Order #' + orderId + ' assigned to ' + riderName + ' successfully!');
+                    loadOrders();
+                    loadRecentOrders();
+                    closeModal(); // Close the modal after successful update
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error assigning rider:', error);
+                alert('Error assigning rider to order');
+            }
+        }
+
+        async function updateKitchenStatus(kitchenId, statusId) {
+            try {
+                const response = await fetch('/new_morebites/Api/Kitchen/update_kitchen_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        kitchen_id: kitchenId,
+                        status_id: statusId,
+                        chef_name: 'Chef Admin'
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Kitchen status updated successfully!');
+                    loadKitchenOrders();
+                    loadOrders();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error updating kitchen status:', error);
+                alert('Error updating kitchen status');
+            }
+        }
+
+        async function assignRiderToDelivery(deliveryId) {
+            try {
+                // Get available riders
+                const ridersResponse = await fetch('/new_morebites/Api/master_files/list_riders.php');
+                const ridersData = await ridersResponse.json();
+                
+                if (!ridersData.success || ridersData.data.length === 0) {
+                    alert('No riders available');
+                    return;
+                }
+
+                const riderId = prompt('Enter Rider ID to assign:');
+                if (!riderId) return;
+
+                const response = await fetch('/new_morebites/Api/Delivery/assign_rider.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        delivery_id: deliveryId,
+                        rider_id: riderId
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Rider assigned successfully!');
+                    loadDeliveryOrders();
+                    loadOrders();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error assigning rider:', error);
+                alert('Error assigning rider');
+            }
+        }
+
+        async function updateDeliveryStatus(deliveryId, statusId) {
+            try {
+                const response = await fetch('/new_morebites/Api/Delivery/update_delivery_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        delivery_id: deliveryId,
+                        status_id: statusId
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Delivery status updated successfully!');
+                    loadDeliveryOrders();
+                    loadOrders();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error updating delivery status:', error);
+                alert('Error updating delivery status');
+            }
+        }
+
+        // Enhanced Section Navigation - removed duplicate function
+
+        // Payments Management Functions
+        async function loadPayments() {
+            try {
+                const response = await fetch('/new_morebites/Api/Orders/list_orders.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updatePaymentsTable(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading payments:', error);
+            }
+        }
+
+        function updatePaymentsTable(orders) {
+            const tbody = document.querySelector('#payments .table tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>#${order.OrderID}</td>
+                    <td>${order.CustomerName}</td>
+                    <td>₱${parseFloat(order.TotalAmount).toFixed(2)}</td>
+                    <td>${order.PaymentMethod || 'Cash on Delivery'}</td>
+                    <td>${new Date(order.PaymentDate || order.OrderDate).toLocaleDateString()}</td>
+                    <td><span class="status-badge status-${order.StatusName.toLowerCase().replace(/\s+/g, '-')}">${order.StatusName}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="printReceipt(${order.OrderID})">
+                                <i class="fas fa-print"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Reports Management Functions
+        async function loadReports() {
+            try {
+                const response = await fetch('/new_morebites/Api/Admin/dashboard_stats.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateReportsCharts(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading reports:', error);
+            }
+        }
+
+        function updateReportsCharts(stats) {
+            // Update revenue chart
+            const revenueElement = document.getElementById('revenueChart');
+            if (revenueElement) {
+                revenueElement.innerHTML = `
+                    <div class="chart-container">
+                        <h4>Today's Revenue: ₱${stats.today_stats.revenue.toFixed(2)}</h4>
+                        <h4>This Month: ₱${stats.month_stats.revenue.toFixed(2)}</h4>
+                    </div>
+                `;
+            }
+
+            // Update order status distribution
+            const statusElement = document.getElementById('statusChart');
+            if (statusElement) {
+                statusElement.innerHTML = `
+                    <div class="chart-container">
+                        <h4>Order Status Distribution</h4>
+                        ${stats.status_distribution.map(status => `
+                            <div class="status-item">
+                                <span>${status.StatusName}: ${status.count}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Update recent orders
+            const recentElement = document.getElementById('recentOrdersChart');
+            if (recentElement) {
+                recentElement.innerHTML = `
+                    <div class="chart-container">
+                        <h4>Recent Orders</h4>
+                        ${stats.recent_orders.map(order => `
+                            <div class="order-item">
+                                <span>#${order.OrderID} - ${order.CustomerName} - ₱${parseFloat(order.TotalAmount).toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        
+
+        // Real-time order monitoring
+        let lastOrderCount = 0;
+        let orderCheckInterval = null;
+        
+        // Start real-time order monitoring
+        function startOrderMonitoring() {
+            // Check for new orders every 5 seconds
+            orderCheckInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/new_morebites/Api/Orders/list_orders.php?status=1&limit=1');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const currentOrderCount = data.data.length;
+                        if (currentOrderCount > lastOrderCount) {
+                            showNewOrderNotification();
+                            loadRecentOrders();
+                            loadDashboardStats();
+                        }
+                        lastOrderCount = currentOrderCount;
+                    }
+                } catch (error) {
+                    console.error('Error checking for new orders:', error);
+                }
+            }, 5000);
+        }
+        
+        // Stop order monitoring
+        function stopOrderMonitoring() {
+            if (orderCheckInterval) {
+                clearInterval(orderCheckInterval);
+                orderCheckInterval = null;
+            }
+        }
+        
+        // Show new order notification
+        function showNewOrderNotification() {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'new-order-notification';
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-bell"></i>
+                    <span>New Order Received!</span>
+                    <button onclick="this.parentElement.parentElement.remove()">×</button>
+                </div>
+            `;
+            
+            // Add styles
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Add animation styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                .new-order-notification .notification-content {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                .new-order-notification button {
+                    background: none;
+                    border: none;
+                    color: white;
+                    font-size: 18px;
+                    cursor: pointer;
+                    margin-left: 10px;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('MoreBites Admin Dashboard loaded successfully');
+            
+            // Check if products section exists
+            const productsSection = document.getElementById('products');
+            const productsGrid = document.getElementById('products-grid');
+            console.log('Products section exists:', !!productsSection);
+            console.log('Products grid exists:', !!productsGrid);
+            
+            // Initialize product management functions
+            initializeProductSearchAndFilter();
+            
+            // Set up product form submission
+            setupProductFormSubmission();
+            
+            // Load initial data
+            fetchCustomers();
+            fetchRiders();
+            fetchProducts();
+            fetchCategories();
+            loadDashboardStats();
+            loadRecentOrders();
+            loadDeliveryOrders();
+            loadAvailableRiders();
+            
+            // Start real-time monitoring
+            startOrderMonitoring();
+            
+            // Add refresh button after a short delay
+            setTimeout(() => {
+                addRefreshButton();
+            }, 1000);
+        });
+
+        // Set up product form submission
+        function setupProductFormSubmission() {
+            const productForm = document.getElementById('productForm');
+            if (productForm) {
+                productForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (window.productManager && window.productManager.saveProduct) {
+                        window.productManager.saveProduct();
+                    } else {
+                        console.error('Product manager not found');
+                        alert('Product manager not initialized');
+                    }
+                });
+            }
+        }
+        
+        // Clean up when page unloads
+        window.addEventListener('beforeunload', function() {
+            stopOrderMonitoring();
+        });
+    </script>
+</body>
+<!-- Rider Selection Modal -->
+<div id="riderSelectionModal" style="display:none; position:fixed; inset:0; z-index:1000; align-items:center; justify-content:center; background: rgba(0,0,0,.5);">
+    <div style="background:#fff; width: 720px; max-width:95vw; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.3); overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background: linear-gradient(135deg, #f39c12, #e67e22); color:#fff;">
+            <h3 style="margin:0; font-size:18px;">Assign Rider</h3>
+            <button onclick="closeRiderSelectionModal()" style="background:rgba(255,255,255,.2); border:none; color:#fff; width:36px; height:36px; border-radius:8px; cursor:pointer;">&times;</button>
+        </div>
+        <div style="padding:14px 20px; border-bottom:1px solid #eee; color:#555;">
+            Choose an available rider to deliver this order.
+        </div>
+        <div id="riderSelectionList" style="max-height:55vh; overflow:auto; padding:12px 16px;">
+        </div>
+        <div style="padding:14px 20px; background:#fafafa; text-align:right;">
+            <button onclick="closeRiderSelectionModal()" class="btn btn-sm btn-secondary">Close</button>
+        </div>
+    </div>
+</div>
+<style>
+    .rider-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid #eee; border-radius:10px; background:#fff; margin:10px}
+    .rider-info{display:flex; flex-direction:column}
+    .rider-name{font-weight:600; color:#2c3e50}
+    .rider-meta{font-size:12px; color:#7f8c8d}
+</style>
+</html>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Dashboard - MoreBites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Css/admin_dashboard.css">
+    <style>
+        .kitchen-header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .kitchen-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .order-queue {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f3f4;
+        }
+        .queue-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        .queue-tab {
+            padding: 8px 16px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .queue-tab.active {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        .order-card {
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        .order-card.preparing {
+            border-color: #ffc107;
+            background: #fff8e1;
+        }
+        .order-card.ready {
+            border-color: #28a745;
+            background: #e8f5e8;
+        }
+        .order-card.urgent {
+            border-color: #dc3545;
+            background: #ffeaea;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .order-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        .order-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .order-items {
+            margin: 15px 0;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .chef-assignment {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 6px;
+        }
+        .chef-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .priority-high {
+            background: #dc3545;
+            color: white;
+        }
+        .priority-medium {
+            background: #ffc107;
+            color: #212529;
+        }
+        .priority-low {
+            background: #28a745;
+            color: white;
+        }
+        .timer {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="../../images/logo.jpeg" alt="MoreBites Logo" style="height: 40px;">
+                    <h1>MoreBites Kitchen</h1>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active">
+                        <i class="fas fa-fire"></i> Kitchen Dashboard
+                    </a>
+                    <a href="../Admin/dashboard.html" class="nav-link">
+                        <i class="fas fa-arrow-left"></i> Back to Admin
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="kitchen-header">
+                <h2><i class="fas fa-fire"></i> Kitchen Dashboard</h2>
+                <p>Manage order preparation and kitchen operations</p>
+            </div>
+
+            <div class="kitchen-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingCount">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="preparingCount">0</div>
+                    <div class="stat-label">Currently Preparing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card">
+                        <div class="stat-number" id="readyCount">0</div>
+                        <div class="stat-label">Ready for Delivery</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedToday">0</div>
+                    <div class="stat-label">Completed Today</div>
+                </div>
+            </div>
+
+            <div class="order-queue">
+                <div class="queue-header">
+                    <h3>Order Queue</h3>
+                    <div class="queue-tabs">
+                        <div class="queue-tab active" data-status="all">All Orders</div>
+                        <div class="queue-tab" data-status="1">Pending</div>
+                        <div class="queue-tab" data-status="2">Preparing</div>
+                        <div class="queue-tab" data-status="3">Ready</div>
+                    </div>
+                </div>
+
+                <div id="ordersContainer">
+                    <div class="loading" style="text-align: center; padding: 40px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #ff6b6b;"></i>
+                        <p>Loading orders...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let allOrders = [];
+        let filteredOrders = [];
+        let currentFilter = 'all';
+        let chefs = ['Chef Maria', 'Chef Juan', 'Chef Ana', 'Chef Carlos'];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadKitchenOrders();
+            setupEventListeners();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadKitchenOrders, 30000);
+        });
+
+        function setupEventListeners() {
+            // Queue tabs
+            document.querySelectorAll('.queue-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.queue-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.status;
+                    filterOrders();
+                });
+            });
+        }
+
+        async function loadKitchenOrders() {
+            try {
+                const response = await fetch('../../Api/Kitchen/list_kitchen_orders.php');
+                const data = await response.json();
+
+                if (data.success) {
+                    allOrders = data.data || [];
+                    filteredOrders = [...allOrders];
+                    updateStats();
+                    renderOrders();
+                } else {
+                    showError('Failed to load orders: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showError('Error loading orders. Please try again.');
+            }
+        }
+
+        function updateStats() {
+            const pending = allOrders.filter(o => o.StatusID == 1).length;
+            const preparing = allOrders.filter(o => o.StatusID == 2).length;
+            const ready = allOrders.filter(o => o.StatusID == 3).length;
+            const completed = allOrders.filter(o => o.StatusID == 5).length;
+
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('preparingCount').textContent = preparing;
+            document.getElementById('readyCount').textContent = ready;
+            document.getElementById('completedToday').textContent = completed;
+        }
+
+        function filterOrders() {
+            if (currentFilter === 'all') {
+                filteredOrders = [...allOrders];
+            } else {
+                filteredOrders = allOrders.filter(order => order.StatusID == currentFilter);
+            }
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersContainer');
+            
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No orders found</h3>
+                        <p>No orders match the current filter.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort orders by priority and time
+            filteredOrders.sort((a, b) => {
+                // First by status (pending first)
+                if (a.StatusID !== b.StatusID) {
+                    return a.StatusID - b.StatusID;
+                }
+                // Then by order time (oldest first)
+                return new Date(a.OrderDate) - new Date(b.OrderDate);
+            });
+
+            container.innerHTML = filteredOrders.map(order => `
+                <div class="order-card ${getOrderClass(order)}" data-order-id="${order.OrderID}">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #${order.OrderID}</div>
+                            <div class="order-time">${formatTime(order.OrderDate)}</div>
+                        </div>
+                        <div class="priority-badge priority-${getPriority(order)}">
+                            ${getPriorityText(order)}
+                        </div>
+                    </div>
+
+                    <div class="order-items">
+                        ${order.OrderItems?.map(item => `
+                            <div class="order-item">
+                                <span>${item.Quantity}x ${item.ProductName} (${item.SizeName})</span>
+                                <span>₱${(item.Price * item.Quantity).toFixed(2)}</span>
+                            </div>
+                        `).join('') || ''}
+                    </div>
+
+                    ${order.StatusID == 1 ? `
+                        <div class="chef-assignment">
+                            <label>Assign Chef:</label>
+                            <select class="chef-select" id="chef-${order.OrderID}">
+                                <option value="">Select Chef</option>
+                                ${chefs.map(chef => `<option value="${chef}">${chef}</option>`).join('')}
+                            </select>
+                        </div>
+                    ` : ''}
+
+                    ${order.StatusID == 2 ? `
+                        <div class="chef-assignment">
+                            <strong>Chef:</strong> ${order.ChefName || 'Not assigned'}
+                            <div class="timer">Started: ${formatTime(order.StartTime)}</div>
+                        </div>
+                    ` : ''}
+
+                    <div class="order-actions">
+                        ${getOrderActions(order)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getOrderClass(order) {
+            const classes = [];
+            if (order.StatusID == 2) classes.push('preparing');
+            if (order.StatusID == 3) classes.push('ready');
+            if (isUrgent(order)) classes.push('urgent');
+            return classes.join(' ');
+        }
+
+        function getPriority(order) {
+            const orderTime = new Date(order.OrderDate);
+            const now = new Date();
+            const minutesAgo = (now - orderTime) / (1000 * 60);
+
+            if (minutesAgo > 30) return 'high';
+            if (minutesAgo > 15) return 'medium';
+            return 'low';
+        }
+
+        function getPriorityText(order) {
+            const priority = getPriority(order);
+            const texts = {
+                high: 'URGENT',
+                medium: 'HIGH',
+                low: 'NORMAL'
+            };
+            return texts[priority];
+        }
+
+        function isUrgent(order) {
+            const orderTime = new Date(order.OrderDate);
+            const now = new Date();
+            const minutesAgo = (now - orderTime) / (1000 * 60);
+            return minutesAgo > 30;
+        }
+
+        function getOrderActions(order) {
+            switch (order.StatusID) {
+                case 1: // Pending
+                    return `
+                        <button class="btn btn-primary" onclick="startPreparation(${order.OrderID})">
+                            <i class="fas fa-play"></i> Start Preparation
+                        </button>
+                    `;
+                case 2: // Preparing
+                    return `
+                        <button class="btn btn-success" onclick="markReady(${order.OrderID})">
+                            <i class="fas fa-check"></i> Mark Ready
+                        </button>
+                        <button class="btn btn-warning" onclick="pausePreparation(${order.OrderID})">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                    `;
+                case 3: // Ready
+                    return `
+                        <button class="btn btn-secondary" onclick="viewOrderDetails(${order.OrderID})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        async function startPreparation(orderId) {
+            const chefSelect = document.getElementById(`chef-${orderId}`);
+            const chefName = chefSelect ? chefSelect.value : '';
+
+            if (!chefName) {
+                alert('Please select a chef first');
+                return;
+            }
+
+            try {
+                const response = await fetch('../../Api/Kitchen/update_kitchen_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        KitchenID: orderId,
+                        StatusID: 2, // Preparing
+                        ChefName: chefName
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('Order preparation started', 'success');
+                    loadKitchenOrders();
+                } else {
+                    alert('Failed to start preparation: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error starting preparation:', error);
+                alert('Error starting preparation. Please try again.');
+            }
+        }
+
+        async function markReady(orderId) {
+            if (!confirm('Mark this order as ready for delivery?')) return;
+
+            try {
+                const response = await fetch('../../Api/Kitchen/update_kitchen_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        KitchenID: orderId,
+                        StatusID: 3 // Ready for Delivery
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('Order marked as ready', 'success');
+                    loadKitchenOrders();
+                } else {
+                    alert('Failed to mark order as ready: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error marking order as ready:', error);
+                alert('Error marking order as ready. Please try again.');
+            }
+        }
+
+        function pausePreparation(orderId) {
+            alert('Pause functionality not implemented yet');
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = allOrders.find(o => o.OrderID == orderId);
+            if (order) {
+                alert(`Order Details:\n\nOrder ID: ${order.OrderID}\nStatus: ${order.StatusName}\nChef: ${order.ChefName || 'Not assigned'}\nItems:\n${order.OrderItems?.map(item => `• ${item.Quantity}x ${item.ProductName} (${item.SizeName})`).join('\n')}`);
+            }
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function showError(message) {
+            document.getElementById('ordersContainer').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="loadKitchenOrders()">Try Again</button>
+                </div>
+            `;
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
