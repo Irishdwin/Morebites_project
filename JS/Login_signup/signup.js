@@ -166,8 +166,10 @@ function handleSignup(event) {
         updatePasswordRequirement('lowercase', false);
         updatePasswordRequirement('number', false);
 
-        // Auto-login immediately after signup
-        autoLoginAfterSignup(userData);
+        // Redirect to login after successful signup
+        setTimeout(() => {
+            window.location.href = '../../login.html?message=account_created';
+        }, 800);
     } else {
         showError(result.message || "Signup failed. Please try again.");
     }
@@ -184,32 +186,7 @@ function handleSignup(event) {
 
 // Auto-login after signup
 function autoLoginAfterSignup(userData) {
-    const loginData = {
-        email: userData.email,
-        password: userData.password
-    };
-
-    fetch("../../Api/login_signup/login_api.php", {
-        method: "POST",
-        headers: { 
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        },
-        body: JSON.stringify(loginData)
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success && result.data.roleID === 2) {
-            sessionStorage.setItem('morebites_user', JSON.stringify(result.data));
-            window.location.href = result.data.dashboardUrl;
-        } else {
-            window.location.href = 'login.html?message=account_created';
-        }
-    })
-    .catch(error => {
-        console.error('Auto-login failed:', error);
-        window.location.href = 'login.html?message=account_created';
-    });
+    // Disabled automatic login; redirect is handled in handleSignup success
 }
 
 // Real-time password validation
