@@ -21,9 +21,22 @@
                         <i class="fas fa-shopping-cart"></i>
                         <span id="cartCount" class="cart-count">0</span>
                     </button>
-                    <div class="customer-info" id="customerInfo" style="display: none;">
-                        <i class="fas fa-user"></i>
-                        <span id="customerName">Guest</span>
+                    <div class="customer-info" id="customerInfo" style="display: flex; align-items: center; gap: 8px; position: relative;">
+                        <div id="profileButton" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; transition: background-color 0.2s;">
+                            <i class="fas fa-user-circle" style="font-size: 1.6rem; color: #e74c3c;"></i>
+                            <span id="customerName" style="color: #2c3e50; font-weight: 500; font-size: 0.9rem;">Guest</span>
+                            <i class="fas fa-caret-down" style="color: #e74c3c;"></i>
+                        </div>
+                        <div id="profileMenu" style="position: absolute; right: 0; top: 50px; background: #fff; border: 1px solid #ecf0f1; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); min-width: 200px; display: none; z-index: 1000;">
+                            <button onclick="showMyAccount()" style="width: 100%; background: none; border: none; padding: 12px 16px; text-align: left; cursor: pointer; color: #2c3e50; border-bottom: 1px solid #ecf0f1; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s;">
+                                <i class="fas fa-user" style="color: #667eea;"></i> 
+                                <span>My Account</span>
+                            </button>
+                            <button onclick="customerLogout()" style="width: 100%; background: none; border: none; padding: 12px 16px; text-align: left; cursor: pointer; color: #e74c3c; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s;">
+                                <i class="fas fa-sign-out-alt"></i> 
+                                <span>Logout</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

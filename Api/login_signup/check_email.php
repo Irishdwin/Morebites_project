@@ -38,16 +38,32 @@ try {
         exit();
     }
 
-    // Check if email exists in users table
-    $checkQuery = "SELECT UserID FROM users WHERE Email = ? LIMIT 1";
-    $checkStmt = $db->prepare($checkQuery);
-    $checkStmt->execute([$email]);
-    $userExists = $checkStmt->fetch();
+    // Check if email exists in users table (case-insensitive)
+    $checkUserQuery = "SELECT UserID, FullName, Email FROM users WHERE LOWER(Email) = ? LIMIT 1";
+    $checkUserStmt = $db->prepare($checkUserQuery);
+    $checkUserStmt->execute([$email]);
+    $userResult = $checkUserStmt->fetch(PDO::FETCH_ASSOC);
+
+    // Check if email exists in customer table (case-insensitive)
+    $checkCustomerQuery = "SELECT CustomerID, FullName, Email FROM customer WHERE LOWER(Email) = ? LIMIT 1";
+    $checkCustomerStmt = $db->prepare($checkCustomerQuery);
+    $checkCustomerStmt->execute([$email]);
+    $customerResult = $checkCustomerStmt->fetch(PDO::FETCH_ASSOC);
+
+    // Email exists if found in either table
+    $emailExists = $userResult || $customerResult;
 
     echo json_encode([
         'success' => true,
-        'exists' => $userExists ? true : false,
-        'message' => $userExists ? 'Email already exists' : 'Email is available'
+        'exists' => $emailExists,
+        'message' => $emailExists ? 'Email already exists. Please use a different email address.' : 'Email is available',
+        'details' => [
+            'in_users_table' => $userResult ? true : false,
+            'in_customer_table' => $customerResult ? true : false,
+            'user_data' => $userResult,
+            'customer_data' => $customerResult,
+            'searched_email' => $email
+        ]
     ]);
 
 } catch (Exception $e) {

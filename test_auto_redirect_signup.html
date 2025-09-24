@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Auto Redirect Signup - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .flow-step {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        
+        .flow-arrow {
+            color: #e74c3c;
+            font-size: 24px;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Test Auto Redirect Signup</h1>
+        
+        <div class="test-section">
+            <h3>📋 Feature Overview</h3>
+            <p>After successful account creation, the system now automatically redirects to the login page without asking the user.</p>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <div class="flow-step">Account Created</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Show Success Message</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Auto Redirect (2s)</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Login Page</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Changes Made</h3>
+            <p>The signup process has been updated to automatically redirect:</p>
+            <div class="code-block">
+// OLD: Show success message with login link
+const successMessage = `🎉 Account created successfully! Your account has been verified and is ready to use.`;
+UIManager.showSuccess(successMessage);
+// Show login link with clear instructions
+setTimeout(() => {
+    // Show HTML with login link
+}, 1500);
+
+// NEW: Show brief message and auto redirect
+const successMessage = `🎉 Account created successfully! Redirecting to login page...`;
+UIManager.showSuccess(successMessage);
+
+// Automatically redirect to login page after 2 seconds
+setTimeout(() => {
+    window.location.href = '../../login.html';
+}, 2000);
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Benefits</h3>
+            <ul>
+                <li><strong>Seamless Experience:</strong> No need to click a link</li>
+                <li><strong>Faster Flow:</strong> Direct transition to login</li>
+                <li><strong>Better UX:</strong> Clear indication of what's happening</li>
+                <li><strong>Consistent:</strong> Standard behavior for account creation</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Test the Auto Redirect</h3>
+            <p>Test the automatic redirect functionality:</p>
+            <button class="test-button secondary" onclick="openSignupPage()">Open Signup Page</button>
+            <button class="test-button secondary" onclick="simulateAutoRedirect()">Simulate Auto Redirect</button>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <ol>
+                <li><strong>Open Signup Page:</strong> Navigate to <code>Html/login_signup/signup.html</code></li>
+                <li><strong>Fill Form:</strong> Enter valid account details</li>
+                <li><strong>Submit:</strong> Click "Create Account"</li>
+                <li><strong>Wait for Success:</strong> See success message</li>
+                <li><strong>Auto Redirect:</strong> After 2 seconds, automatically redirects to login page</li>
+                <li><strong>Verify:</strong> You're now on the login page</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 Expected Behavior</h3>
+            <div class="status success">
+                <strong>✅ Success Message:</strong> "🎉 Account created successfully! Redirecting to login page..."
+            </div>
+            <div class="status info">
+                <strong>ℹ️ Auto Redirect:</strong> After 2 seconds, automatically redirects to login page
+            </div>
+            <div class="status success">
+                <strong>✅ No Manual Action:</strong> User doesn't need to click any link
+            </div>
+            <div class="status success">
+                <strong>✅ Seamless Flow:</strong> Direct transition from signup to login
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>⏱️ Timing Details</h3>
+            <p>The automatic redirect happens after <strong>2 seconds</strong> to:</p>
+            <ul>
+                <li>Give user time to see the success message</li>
+                <li>Allow form reset to complete</li>
+                <li>Provide smooth transition experience</li>
+                <li>Ensure all UI updates are finished</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function openSignupPage() {
+            window.open('Html/login_signup/signup.html', '_blank');
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">ℹ️ Signup page opened. Create a new account to test the auto redirect.</div>';
+        }
+        
+        function simulateAutoRedirect() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status warning">⚠️ Auto Redirect Simulation:<br>' +
+                '1. Account created successfully<br>' +
+                '2. Show success message<br>' +
+                '3. Wait 2 seconds<br>' +
+                '4. Automatically redirect to login page<br>' +
+                '5. No manual action required</div>';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Auto redirect signup test page loaded');
+        });
+    </script>
+</body>
+</html>

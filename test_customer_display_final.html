@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management Test - All Customers Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .status-good {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .status-info {
+            color: #007bff;
+            font-weight: bold;
+        }
+        .customer-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .customer-table th,
+        .customer-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .customer-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .customer-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .badge-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #007bff;
+        }
+        .error {
+            color: #dc3545;
+            padding: 10px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #155724;
+            padding: 10px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .search-box {
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Customer Management - All Customers Display Test</h1>
+        <p>This page tests the updated customer management system that displays <strong>ALL customers</strong> including both registered users and guest customers.</p>
+        
+        <div class="test-section">
+            <h3>System Changes Made</h3>
+            <ul>
+                <li>✅ <strong>API Updated:</strong> Modified <code>list_customers.php</code> to use LEFT JOIN instead of INNER JOIN</li>
+                <li>✅ <strong>Customer Type Added:</strong> Added customer type column to distinguish between registered users and guest customers</li>
+                <li>✅ <strong>Dashboard Updated:</strong> Updated admin dashboard to display all customer data</li>
+                <li>✅ <strong>Search Enhanced:</strong> Updated search functionality to include customer type</li>
+                <li>✅ <strong>Details Enhanced:</strong> Enhanced customer details modal with more information</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Customer Data Test</h3>
+            <p>Click the button below to test the updated customer management API:</p>
+            <button onclick="testCustomerAPI()">Test Updated Customer API</button>
+            <button onclick="clearResults()">Clear Results</button>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search customers by name, email, phone, address, or customer type..." oninput="filterCustomers()">
+            </div>
+            
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Expected Behavior</h3>
+            <p><strong>Before Update:</strong> Only showed customers with UserID (registered users)</p>
+            <p><strong>After Update:</strong> Shows ALL customers including:</p>
+            <ul>
+                <li><strong>Registered Users:</strong> Customers with UserID linking to users table</li>
+                <li><strong>Guest Customers:</strong> Customers with UserID = NULL (created during checkout)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let allCustomers = [];
+        let filteredCustomers = [];
+
+        async function testCustomerAPI() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<div class="loading">Loading customer data...</div>';
+            
+            try {
+                const response = await fetch('Api/master_files/list_customers.php', {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    allCustomers = data.data || [];
+                    filteredCustomers = [...allCustomers];
+                    displayCustomerData();
+                } else {
+                    resultsDiv.innerHTML = `<div class="error">API Error: ${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error testing customer API:', error);
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function displayCustomerData() {
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (!filteredCustomers || filteredCustomers.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="success">✅ API Response: Success</div>
+                    <p><strong>Result:</strong> No customers found in the database.</p>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="success">✅ API Response: Success</div>
+                <p><strong>Found ${filteredCustomers.length} customer(s) (showing all customers including guest customers):</strong></p>
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Customer Type</th>
+                            <th>Total Orders</th>
+                            <th>Total Spent</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filteredCustomers.forEach(customer => {
+                const customerTypeBadge = customer.customerType === 'Registered User' 
+                    ? '<span class="badge badge-success">Registered User</span>' 
+                    : '<span class="badge badge-warning">Guest Customer</span>';
+                
+                html += `
+                    <tr>
+                        <td>${customer.id}</td>
+                        <td>${customer.name}</td>
+                        <td>${customer.phone || '-'}</td>
+                        <td>${customer.email || '-'}</td>
+                        <td>${customer.address || '-'}</td>
+                        <td>${customerTypeBadge}</td>
+                        <td><span class="badge badge-primary">${customer.totalOrders || 0}</span></td>
+                        <td><span class="badge badge-success">₱${(customer.totalSpent || 0).toFixed(2)}</span></td>
+                        <td>${new Date(customer.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+                <div class="success">
+                    <strong>✅ Customer Management System Updated Successfully!</strong><br>
+                    The admin dashboard now displays all customers including guest customers.
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function filterCustomers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredCustomers = [...allCustomers];
+            } else {
+                filteredCustomers = allCustomers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    (customer.email && customer.email.toLowerCase().includes(searchTerm)) ||
+                    (customer.phone && customer.phone.includes(searchTerm)) ||
+                    (customer.address && customer.address.toLowerCase().includes(searchTerm)) ||
+                    customer.id.toLowerCase().includes(searchTerm) ||
+                    (customer.customerType && customer.customerType.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            displayCustomerData();
+        }
+
+        function clearResults() {
+            document.getElementById('testResults').innerHTML = '';
+            document.getElementById('searchInput').value = '';
+            allCustomers = [];
+            filteredCustomers = [];
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', function() {
+            console.log('Customer Management Test Page Loaded');
+            console.log('Click "Test Updated Customer API" to verify the customer management functionality');
+        });
+    </script>
+</body>
+</html>

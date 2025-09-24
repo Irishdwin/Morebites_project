@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Customer Data - MoreBites Admin</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #e74c3c;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-box ul {
+            color: #856404;
+            margin-left: 20px;
+        }
+
+        .warning-box li {
+            margin-bottom: 8px;
+        }
+
+        .confirmation-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .confirmation-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 3px;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            color: #495057;
+            line-height: 1.4;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-exclamation-triangle"></i> Clear Customer Data</h1>
+            <p>Dangerous Operation - Use with Extreme Caution</p>
+        </div>
+
+        <div class="warning-box">
+            <h3><i class="fas fa-warning"></i> Important Warnings</h3>
+            <ul>
+                <li>This action will permanently delete ALL customer data</li>
+                <li>Both customer profiles AND user accounts will be removed</li>
+                <li>Customers with existing orders will be skipped for data integrity</li>
+                <li>This action cannot be undone</li>
+                <li>Make sure you have a database backup before proceeding</li>
+            </ul>
+        </div>
+
+        <div class="confirmation-section">
+            <h3>Confirmation Required</h3>
+            <div class="checkbox-group">
+                <input type="checkbox" id="confirm1">
+                <label for="confirm1">I understand this will delete all customer data permanently</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="confirm2">
+                <label for="confirm2">I have created a database backup before proceeding</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="confirm3">
+                <label for="confirm3">I am authorized to perform this administrative action</label>
+            </div>
+        </div>
+
+        <button id="clearBtn" class="btn btn-danger" disabled>
+            <i class="fas fa-trash"></i> Clear All Customer Data
+        </button>
+
+        <button class="btn btn-secondary" onclick="window.location.href='Html/Admin/dashboard.html'">
+            <i class="fas fa-arrow-left"></i> Back to Admin Dashboard
+        </button>
+
+        <div id="resultBox" class="result-box"></div>
+
+        <div class="back-link">
+            <a href="Html/Admin/dashboard.html">← Return to Admin Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        // Enable/disable clear button based on checkboxes
+        function updateClearButton() {
+            const confirm1 = document.getElementById('confirm1').checked;
+            const confirm2 = document.getElementById('confirm2').checked;
+            const confirm3 = document.getElementById('confirm3').checked;
+            const clearBtn = document.getElementById('clearBtn');
+            
+            clearBtn.disabled = !(confirm1 && confirm2 && confirm3);
+        }
+
+        // Add event listeners to checkboxes
+        document.getElementById('confirm1').addEventListener('change', updateClearButton);
+        document.getElementById('confirm2').addEventListener('change', updateClearButton);
+        document.getElementById('confirm3').addEventListener('change', updateClearButton);
+
+        // Clear customer data function
+        async function clearCustomerData() {
+            const clearBtn = document.getElementById('clearBtn');
+            const resultBox = document.getElementById('resultBox');
+            
+            // Final confirmation
+            if (!confirm('Are you absolutely sure you want to clear ALL customer data? This action cannot be undone!')) {
+                return;
+            }
+
+            clearBtn.classList.add('loading');
+            clearBtn.disabled = true;
+
+            try {
+                const response = await fetch('Api/master_files/clear_customers.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ confirmed: true })
+                });
+
+                const result = await response.json();
+                
+                resultBox.style.display = 'block';
+                
+                if (result.success) {
+                    resultBox.className = 'result-box result-success';
+                    resultBox.innerHTML = `
+                        <h4><i class="fas fa-check-circle"></i> Success!</h4>
+                        <p>${result.message}</p>
+                        ${result.data.errors.length > 0 ? `<p><strong>Warnings:</strong> ${result.data.errors.join('; ')}</p>` : ''}
+                    `;
+                } else {
+                    resultBox.className = 'result-box result-error';
+                    resultBox.innerHTML = `
+                        <h4><i class="fas fa-exclamation-circle"></i> Error</h4>
+                        <p>${result.message}</p>
+                    `;
+                }
+            } catch (error) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'result-box result-error';
+                resultBox.innerHTML = `
+                    <h4><i class="fas fa-exclamation-circle"></i> Error</h4>
+                    <p>Failed to clear customer data: ${error.message}</p>
+                `;
+            } finally {
+                clearBtn.classList.remove('loading');
+                clearBtn.disabled = false;
+            }
+        }
+
+        // Add click event to clear button
+        document.getElementById('clearBtn').addEventListener('click', clearCustomerData);
+    </script>
+</body>
+</html>

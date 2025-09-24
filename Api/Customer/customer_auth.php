@@ -22,38 +22,39 @@ try {
         // Create or get customer
         $input = json_decode(file_get_contents('php://input'), true);
         
-        $fullName = $input['FullName'] ?? '';
+        $fullName = $input['FullName'] ?? 'Guest Customer';
         $phone = $input['Phone'] ?? '';
         $email = $input['Email'] ?? '';
         $address = $input['Address'] ?? '';
         
-        if (empty($fullName) || empty($phone) || empty($address)) {
-            throw new Exception('Full name, phone, and address are required');
+        if (empty($address)) {
+            throw new Exception('Delivery address is required');
         }
         
-        // Check if customer already exists by phone
-        $checkSql = "SELECT CustomerID FROM customer WHERE Phone = ?";
-        $checkStmt = $pdo->prepare($checkSql);
-        $checkStmt->execute([$phone]);
-        $existingCustomer = $checkStmt->fetch(PDO::FETCH_ASSOC);
-        
-        if ($existingCustomer) {
-            // Update existing customer info
-            $updateSql = "UPDATE customer SET 
-                         FullName = ?, 
-                         Email = ?, 
-                         Address = ? 
-                         WHERE Phone = ?";
-            $updateStmt = $pdo->prepare($updateSql);
+        // Check if this is a logged-in user (has email and full name that's not "Guest Customer")
+        if ($fullName !== 'Guest Customer' && !empty($email)) {
+            // This is a logged-in user, find their existing customer record
+            $checkSql = "SELECT CustomerID FROM customer WHERE Email = ? AND FullName = ? AND UserID IS NOT NULL";
+            $checkStmt = $pdo->prepare($checkSql);
+            $checkStmt->execute([$email, $fullName]);
+            $existingCustomer = $checkStmt->fetch(PDO::FETCH_ASSOC);
             
-            $updateStmt->execute([$fullName, $email, $address, $phone]);
-            $customerId = $existingCustomer['CustomerID'];
+            if ($existingCustomer) {
+                // Update existing customer's address
+                $updateSql = "UPDATE customer SET Address = ? WHERE CustomerID = ?";
+                $updateStmt = $pdo->prepare($updateSql);
+                $updateStmt->execute([$address, $existingCustomer['CustomerID']]);
+                $customerId = $existingCustomer['CustomerID'];
+            } else {
+                // This shouldn't happen for logged-in users, but handle gracefully
+                throw new Exception('Customer account not found. Please log in again.');
+            }
         } else {
-            // Create new customer
-            $insertSql = "INSERT INTO customer (FullName, Email, Phone, Address) 
-                         VALUES (?, ?, ?, ?)";
+            // Guest checkout - create a temporary customer record for order processing only
+            // This record will not appear in customer management (no UserID)
+            $insertSql = "INSERT INTO customer (FullName, Email, Phone, Address, UserID) 
+                         VALUES (?, ?, ?, ?, NULL)";
             $insertStmt = $pdo->prepare($insertSql);
-            
             $insertStmt->execute([$fullName, $email, $phone, $address]);
             $customerId = $pdo->lastInsertId();
         }
@@ -71,18 +72,19 @@ try {
         ];
         
     } else if ($method === 'GET') {
-        // Get customer by ID
+        // Get customer by ID or UserID
         $customerId = $_GET['customer_id'] ?? null;
         
         if (!$customerId) {
             throw new Exception('Customer ID is required');
         }
         
-        $sql = "SELECT CustomerID, FullName, 
-                       Email, Phone, Address 
-                FROM customer WHERE CustomerID = ?";
+        // Check if the parameter is a UserID (from users table) or CustomerID
+        $sql = "SELECT c.CustomerID, c.FullName, c.Email, c.Phone, c.Address 
+                FROM customer c 
+                WHERE c.CustomerID = ? OR c.UserID = ?";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$customerId]);
+        $stmt->execute([$customerId, $customerId]);
         $customer = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if (!$customer) {

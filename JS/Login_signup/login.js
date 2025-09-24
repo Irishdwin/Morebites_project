@@ -1,4 +1,15 @@
 // JS for login form
+
+// Handle URL parameters for messages
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const message = urlParams.get('message');
+    
+    if (message === 'account_created') {
+        showSuccess('Account created successfully! Please log in with your credentials.');
+    }
+});
+
 function handleLogin(event) {
     event.preventDefault();
     const email = document.getElementById('email').value;

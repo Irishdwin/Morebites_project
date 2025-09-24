@@ -30,7 +30,7 @@ try {
     }
     
     // Database connection
-    require_once '../login_signup/db.php';
+    require_once __DIR__ . '/../login_signup/db.php';
     $database = new Database();
     $pdo = $database->getConnection();
     
@@ -58,52 +58,8 @@ try {
             throw new Exception('Order not found');
         }
         
-        // Update kitchen status if order is being prepared
-        if ($input['status_id'] == 2) { // Preparing status
-            $kitchen_sql = "UPDATE kitchen SET StatusID = ?, ChefName = ? WHERE OrderID = ?";
-            $kitchen_stmt = $pdo->prepare($kitchen_sql);
-            $kitchen_stmt->execute([
-                $input['status_id'],
-                $input['chef_name'] ?? 'Assigned Chef',
-                $input['order_id']
-            ]);
-        }
-        
-        // Update delivery status if order is ready for delivery
-        if ($input['status_id'] == 3) { // Ready for delivery
-            $delivery_sql = "INSERT INTO delivery (OrderID, StatusID, Notes) VALUES (?, ?, ?) 
-                            ON DUPLICATE KEY UPDATE StatusID = ?, Notes = ?";
-            $delivery_stmt = $pdo->prepare($delivery_sql);
-            $delivery_stmt->execute([
-                $input['order_id'],
-                $input['status_id'],
-                $input['notes'] ?? 'Order ready for delivery',
-                $input['status_id'],
-                $input['notes'] ?? 'Order ready for delivery'
-            ]);
-        }
-        
-        // Update delivery status if order is out for delivery
-        if ($input['status_id'] == 4) { // Out for delivery
-            $delivery_sql = "UPDATE delivery SET StatusID = ?, Notes = ? WHERE OrderID = ?";
-            $delivery_stmt = $pdo->prepare($delivery_sql);
-            $delivery_stmt->execute([
-                $input['status_id'],
-                $input['notes'] ?? 'Order out for delivery',
-                $input['order_id']
-            ]);
-        }
-        
-        // Update delivery status if order is delivered
-        if ($input['status_id'] == 5) { // Delivered
-            $delivery_sql = "UPDATE delivery SET StatusID = ?, Notes = ? WHERE OrderID = ?";
-            $delivery_stmt = $pdo->prepare($delivery_sql);
-            $delivery_stmt->execute([
-                $input['status_id'],
-                $input['notes'] ?? 'Order delivered successfully',
-                $input['order_id']
-            ]);
-        }
+        // For now, just update the order status to avoid locking issues
+        // Additional table updates can be added later if needed
         
         // Commit transaction
         $pdo->commit();

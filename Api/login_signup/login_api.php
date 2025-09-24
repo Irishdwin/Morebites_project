@@ -1,6 +1,8 @@
 <?php
+// Disable error display to prevent HTML output before JSON
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 require_once 'db.php';
 header('Content-Type: application/json');

@@ -950,6 +950,256 @@
             }
         }
 
+        /* Profile Modal Styles */
+        .profile-modal-container {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: slideInUp 0.4s ease;
+        }
+
+        .profile-modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .profile-modal-content {
+            display: flex;
+            min-height: 500px;
+        }
+
+        .profile-left-section {
+            flex: 2;
+            padding: 2rem;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .profile-right-section {
+            flex: 1;
+            padding: 2rem;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-header h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .profile-header p {
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+        }
+
+        .profile-divider {
+            border: none;
+            height: 1px;
+            background: #e9ecef;
+            margin: 1.5rem 0;
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .profile-field label {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .profile-field input {
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .profile-field input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .profile-field input[readonly] {
+            background-color: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .field-hint {
+            color: #6c757d;
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        .masked-field {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .masked-field span {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .change-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .change-btn:hover {
+            background: #0056b3;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-custom {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-custom {
+            border-color: #e74c3c;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-custom::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #e74c3c;
+            border-radius: 50%;
+        }
+
+        .save-profile-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .save-profile-btn:hover {
+            background: linear-gradient(45deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+        }
+
+        .profile-picture-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-picture-container {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #e9ecef;
+            position: relative;
+        }
+
+        .profile-picture-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .select-image-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .select-image-btn:hover {
+            background: #5a6268;
+        }
+
+        .file-info {
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .file-info small {
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
         @media (max-width: 768px) {
             .main-container {
                 flex-direction: column;
@@ -1012,6 +1262,30 @@
                 min-width: auto;
                 width: 100%;
             }
+
+            /* Mobile Profile Modal Styles */
+            .profile-modal-container {
+                width: 95%;
+                margin: 1rem;
+                max-height: 95vh;
+            }
+
+            .profile-modal-content {
+                flex-direction: column;
+            }
+
+            .profile-left-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .profile-right-section {
+                padding: 1.5rem;
+            }
+
+            .radio-group {
+                justify-content: center;
+            }
         }
     </style>
 </head>
@@ -1029,6 +1303,8 @@
                     if (user.roleID !== 2) {
                         if (user.roleID === 1) {
                             window.location.href = '/new_morebites/Html/Admin/dashboard.html';
+                        } else if (user.roleID === 3) {
+                            window.location.href = '/new_morebites/Html/Rider/dashboard.html';
                         } else {
                             window.location.href = '/new_morebites/login.html';
                         }
@@ -1057,13 +1333,19 @@
                 <span class="cart-count">0</span>
             </div>
             <div class="profile-wrapper" id="profileWrapper" style="position: relative;">
-                <button id="profileButton" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <div id="profileButton" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; transition: background-color 0.2s;">
                     <i class="fas fa-user-circle" style="font-size: 1.6rem; color: #e74c3c;"></i>
+                    <span id="profileName" style="color: #2c3e50; font-weight: 500; font-size: 0.9rem;">Guest</span>
                     <i class="fas fa-caret-down" style="color: #e74c3c;"></i>
-                </button>
-                <div id="profileMenu" style="position: absolute; right: 0; top: 42px; background: #fff; border: 1px solid #ecf0f1; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); min-width: 160px; display: none;">
-                    <button onclick="customerLogout()" style="width: 100%; background: none; border: none; padding: 10px 12px; text-align: left; cursor: pointer; color: #e74c3c;">
-                        <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+                <div id="profileMenu" style="position: absolute; right: 0; top: 50px; background: #fff; border: 1px solid #ecf0f1; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); min-width: 200px; display: none; z-index: 1000;">
+                    <button onclick="showMyAccount()" style="width: 100%; background: none; border: none; padding: 12px 16px; text-align: left; cursor: pointer; color: #2c3e50; border-bottom: 1px solid #ecf0f1; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s;">
+                        <i class="fas fa-user" style="color: #667eea;"></i> 
+                        <span>My Account</span>
+                    </button>
+                    <button onclick="customerLogout()" style="width: 100%; background: none; border: none; padding: 12px 16px; text-align: left; cursor: pointer; color: #e74c3c; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s;">
+                        <i class="fas fa-sign-out-alt"></i> 
+                        <span>Logout</span>
                     </button>
                 </div>
             </div>
@@ -1236,6 +1518,101 @@
         </div>
     </div>
 
+    <!-- My Account Profile Modal -->
+    <div id="myAccountModal" class="popup-modal">
+        <div class="popup-overlay" onclick="closeMyAccount()"></div>
+        <div class="profile-modal-container">
+            <div class="profile-modal-header">
+                <h2>My Profile</h2>
+                <button class="popup-close" onclick="closeMyAccount()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="profile-modal-content">
+                <div class="profile-left-section">
+                    <div class="profile-header">
+                        <h3>My Profile</h3>
+                        <p>Manage and protect your account</p>
+                        <hr class="profile-divider">
+                    </div>
+                    
+                    <div class="profile-form">
+                        <div class="profile-field">
+                            <label>Username</label>
+                            <input type="text" id="profileUsername" readonly>
+                            <small class="field-hint">Username can only be changed once.</small>
+                        </div>
+                        
+                        <div class="profile-field">
+                            <label>Name</label>
+                            <input type="text" id="profileName">
+                        </div>
+                        
+                        <div class="profile-field">
+                            <label>Email</label>
+                            <div class="masked-field">
+                                <span id="profileEmailMasked"></span>
+                                <button type="button" class="change-btn" onclick="changeEmail()">Change</button>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-field">
+                            <label>Phone Number</label>
+                            <div class="masked-field">
+                                <span id="profilePhoneMasked"></span>
+                                <button type="button" class="change-btn" onclick="changePhone()">Change</button>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-field">
+                            <label>Gender <i class="fas fa-question-circle"></i></label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="male" id="genderMale">
+                                    <span class="radio-custom"></span>
+                                    Male
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="female" id="genderFemale">
+                                    <span class="radio-custom"></span>
+                                    Female
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="gender" value="other" id="genderOther">
+                                    <span class="radio-custom"></span>
+                                    Other
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-field">
+                            <label>Date of birth <i class="fas fa-question-circle"></i></label>
+                            <div class="masked-field">
+                                <span id="profileDobMasked"></span>
+                                <button type="button" class="change-btn" onclick="changeDob()">Change</button>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="save-profile-btn" onclick="saveProfile()">Save</button>
+                    </div>
+                </div>
+                
+                <div class="profile-right-section">
+                    <div class="profile-picture-section">
+                        <div class="profile-picture-container">
+                            <img id="profilePicture" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDE1MCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxNTAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxjaXJjbGUgY3g9Ijc1IiBjeT0iNjAiIHI9IjI1IiBmaWxsPSIjQ0NDQ0NDIi8+CjxwYXRoIGQ9Ik0zMCAxMjBDMzAgMTA1LjY0MyA0Mi42NDMgOTMgNTggOTNIOUMyMy42NDMgOTMgMzYgMTA1LjY0MyAzNiAxMjBWMTIwWiIgZmlsbD0iI0NDQ0NDQyIvPgo8L3N2Zz4K" alt="Profile Picture">
+                        </div>
+                        <button type="button" class="select-image-btn" onclick="selectProfileImage()">Select Image</button>
+                        <div class="file-info">
+                            <small>File size: maximum 1 MB</small>
+                            <small>File extension: .JPEG, .PNG</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Sample product data based on your database structure
         let products = [
@@ -1394,6 +1771,7 @@
                 if (data.success) {
                     currentCustomer = data.data;
                     localStorage.setItem('morebites_customer', JSON.stringify(currentCustomer));
+                    updateProfileDisplay();
                     return currentCustomer;
                 } else {
                     throw new Error(data.message);
@@ -1406,9 +1784,44 @@
         
         // Load customer from localStorage
         function loadCustomerFromStorage() {
+            // First try to get customer data from morebites_customer
             const saved = localStorage.getItem('morebites_customer');
             if (saved) {
                 currentCustomer = JSON.parse(saved);
+                updateProfileDisplay();
+                return;
+            }
+            
+            // Fallback: get user data from morebites_user (from login)
+            const userData = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    // Create customer object from user data
+                    currentCustomer = {
+                        FullName: user.fullName,
+                        Email: user.email,
+                        CustomerID: user.userID,
+                        Phone: '',
+                        Address: ''
+                    };
+                    updateProfileDisplay();
+                    console.log('Loaded customer from user data:', currentCustomer);
+                } catch (error) {
+                    console.error('Error parsing user data:', error);
+                }
+            }
+        }
+
+        // Update profile display in header
+        function updateProfileDisplay() {
+            const profileNameElement = document.getElementById('profileName');
+            if (profileNameElement && currentCustomer) {
+                profileNameElement.textContent = currentCustomer.FullName || 'Customer';
+                console.log('Updated profile name to:', currentCustomer.FullName);
+            } else if (profileNameElement) {
+                profileNameElement.textContent = 'Guest';
+                console.log('No customer data, showing Guest');
             }
         }
 
@@ -1586,12 +1999,12 @@
 
         // Add to cart - open popup
         function addToCart(productId) {
-            showProductPopup(productId);
+            showProductPopup(productId, 'addtocart');
         }
 
         // Buy now - open popup
         function buyNow(productId) {
-            showProductPopup(productId);
+            showProductPopup(productId, 'buynow');
         }
 
         // Load product sizes for popup (no longer used for main product cards)
@@ -2024,6 +2437,48 @@
                 Address: 'Brgy. Macasandig, CDO'
             };
         }
+        
+        // Update profile display on page load
+        updateProfileDisplay();
+
+        // Handle profile button hover and click
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileButton = document.getElementById('profileButton');
+            const profileMenu = document.getElementById('profileMenu');
+            let hoverTimeout;
+            
+            if (profileButton && profileMenu) {
+                // Show menu on hover
+                profileButton.addEventListener('mouseenter', function() {
+                    clearTimeout(hoverTimeout);
+                    profileMenu.style.display = 'block';
+                });
+                
+                // Hide menu when mouse leaves
+                profileButton.addEventListener('mouseleave', function() {
+                    hoverTimeout = setTimeout(() => {
+                        profileMenu.style.display = 'none';
+                    }, 200);
+                });
+                
+                // Keep menu open when hovering over it
+                profileMenu.addEventListener('mouseenter', function() {
+                    clearTimeout(hoverTimeout);
+                });
+                
+                // Hide menu when mouse leaves the menu
+                profileMenu.addEventListener('mouseleave', function() {
+                    profileMenu.style.display = 'none';
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!profileButton.contains(e.target) && !profileMenu.contains(e.target)) {
+                        profileMenu.style.display = 'none';
+                    }
+                });
+            }
+        });
 
         // Pre-fill checkout form with customer data if logged in
         function prefillCustomerData() {
@@ -2137,14 +2592,16 @@ function logout() {
     var currentPopupProduct = null;
     var popupQuantity = 1;
     var selectedPopupSize = null;
+    var popupAction = null; // 'addtocart' or 'buynow'
 
-    function showProductPopup(productId) {
+    function showProductPopup(productId, action = 'addtocart') {
         const product = products.find(p => p.ProductID === productId);
         if (!product) return;
 
         currentPopupProduct = product;
         popupQuantity = 1;
         selectedPopupSize = null;
+        popupAction = action;
 
         // Update popup content
         document.getElementById('popupProductName').textContent = product.ProductName;
@@ -2195,6 +2652,9 @@ function logout() {
         loadPopupSizeOptions(productId);
         loadProductSizesForPopup(productId);
 
+        // Update modal buttons based on action
+        updateModalButtons();
+
         // Show modal
         document.getElementById('productPopupModal').style.display = 'flex';
         document.body.style.overflow = 'hidden';
@@ -2206,12 +2666,34 @@ function logout() {
         currentPopupProduct = null;
         popupQuantity = 1;
         selectedPopupSize = null;
+        popupAction = null;
         
         // Reset image loading state
         const productImage = document.getElementById('popupProductImage');
         const imageLoading = document.getElementById('imageLoading');
         productImage.style.opacity = '1';
         imageLoading.style.display = 'none';
+    }
+
+    function updateModalButtons() {
+        const addToCartBtn = document.querySelector('.add-to-cart-btn');
+        const buyNowBtn = document.querySelector('.buy-now-btn');
+        
+        if (!addToCartBtn || !buyNowBtn) return;
+        
+        if (popupAction === 'addtocart') {
+            // Show only Add to Cart button
+            addToCartBtn.style.display = 'flex';
+            buyNowBtn.style.display = 'none';
+        } else if (popupAction === 'buynow') {
+            // Show only Buy Now button
+            addToCartBtn.style.display = 'none';
+            buyNowBtn.style.display = 'flex';
+        } else {
+            // Default: show both buttons
+            addToCartBtn.style.display = 'flex';
+            buyNowBtn.style.display = 'flex';
+        }
     }
 
     function loadPopupSizeOptions(productId) {
@@ -2404,6 +2886,442 @@ function logout() {
         closeProductPopup();
         window.location.href = 'checkout.html';
     }
+
+    // Profile Modal Functions - REMOVED (duplicate function, using the one below)
+
+    function closeMyAccount() {
+        document.getElementById('myAccountModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function loadCustomerProfileData() {
+        // Get user data from localStorage/sessionStorage
+        const userData = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+        
+        if (userData) {
+            try {
+                const user = JSON.parse(userData);
+                
+                // Populate profile form with user data
+                document.getElementById('profileUsername').value = user.username || user.name || 'N/A';
+                document.getElementById('profileName').value = user.name || user.FullName || '';
+                
+                // Mask sensitive data
+                const email = user.email || '';
+                const phone = user.phone || user.Phone || '';
+                const dob = user.dateOfBirth || user.dob || '';
+                
+                document.getElementById('profileEmailMasked').textContent = maskEmail(email);
+                document.getElementById('profilePhoneMasked').textContent = maskPhone(phone);
+                document.getElementById('profileDobMasked').textContent = maskDateOfBirth(dob);
+                
+                // Set gender if available
+                if (user.gender) {
+                    const genderRadio = document.getElementById(`gender${user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}`);
+                    if (genderRadio) {
+                        genderRadio.checked = true;
+                    }
+                }
+                
+                // Set profile picture if available
+                if (user.profilePicture) {
+                    document.getElementById('profilePicture').src = user.profilePicture;
+                }
+                
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+                showNotification('Error loading profile data', 'error');
+            }
+        } else {
+            // Default values if no user data
+            document.getElementById('profileUsername').value = 'Guest User';
+            document.getElementById('profileName').value = '';
+            document.getElementById('profileEmailMasked').textContent = 'No email provided';
+            document.getElementById('profilePhoneMasked').textContent = 'No phone provided';
+            document.getElementById('profileDobMasked').textContent = 'No date of birth provided';
+        }
+    }
+
+    function maskEmail(email) {
+        if (!email) return 'No email provided';
+        const [username, domain] = email.split('@');
+        if (username.length <= 2) return email;
+        const maskedUsername = username.charAt(0) + '*'.repeat(username.length - 2) + username.charAt(username.length - 1);
+        return `${maskedUsername}@${domain}`;
+    }
+
+    function maskPhone(phone) {
+        if (!phone) return 'No phone provided';
+        if (phone.length <= 4) return phone;
+        return '*'.repeat(phone.length - 2) + phone.slice(-2);
+    }
+
+    function maskDateOfBirth(dob) {
+        if (!dob) return 'No date of birth provided';
+        return '**/**/' + dob.slice(-4);
+    }
+
+    function changeEmail() {
+        const newEmail = prompt('Enter new email address:');
+        if (newEmail && newEmail.includes('@')) {
+            document.getElementById('profileEmailMasked').textContent = maskEmail(newEmail);
+            showNotification('Email updated successfully!');
+        } else if (newEmail) {
+            showNotification('Please enter a valid email address', 'error');
+        }
+    }
+
+    function changePhone() {
+        const newPhone = prompt('Enter new phone number:');
+        if (newPhone && newPhone.length >= 10) {
+            document.getElementById('profilePhoneMasked').textContent = maskPhone(newPhone);
+            showNotification('Phone number updated successfully!');
+        } else if (newPhone) {
+            showNotification('Please enter a valid phone number', 'error');
+        }
+    }
+
+    function changeDob() {
+        const newDob = prompt('Enter new date of birth (YYYY-MM-DD):');
+        if (newDob && /^\d{4}-\d{2}-\d{2}$/.test(newDob)) {
+            document.getElementById('profileDobMasked').textContent = maskDateOfBirth(newDob);
+            showNotification('Date of birth updated successfully!');
+        } else if (newDob) {
+            showNotification('Please enter a valid date (YYYY-MM-DD)', 'error');
+        }
+    }
+
+    function selectProfileImage() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png';
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Check file size (1MB limit)
+                if (file.size > 1024 * 1024) {
+                    showNotification('File size must be less than 1MB', 'error');
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.match('image/(jpeg|png)')) {
+                    showNotification('Please select a JPEG or PNG image', 'error');
+                    return;
+                }
+                
+                // Create preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profilePicture').src = e.target.result;
+                    showNotification('Profile picture updated successfully!');
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+        input.click();
+    }
+
+    function saveProfile() {
+        const profileData = {
+            name: document.getElementById('profileName').value,
+            gender: document.querySelector('input[name="gender"]:checked')?.value || '',
+            // Note: In a real application, you would send this data to your backend API
+        };
+        
+        if (!profileData.name.trim()) {
+            showNotification('Please enter your name', 'error');
+            return;
+        }
+        
+        // Simulate saving to backend
+        showNotification('Profile saved successfully!');
+        
+        // Update user data in localStorage
+        const userData = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+        if (userData) {
+            try {
+                const user = JSON.parse(userData);
+                user.name = profileData.name;
+                user.gender = profileData.gender;
+                
+                localStorage.setItem('morebites_user', JSON.stringify(user));
+                sessionStorage.setItem('morebites_user', JSON.stringify(user));
+            } catch (error) {
+                console.error('Error updating user data:', error);
+            }
+        }
+        
+        // Close modal after a short delay
+        setTimeout(() => {
+            closeMyAccount();
+        }, 1500);
+    }
+
+    // Profile Management Functions
+    function showMyAccount() {
+        // Close the dropdown menu first
+        const profileMenu = document.getElementById('profileMenu');
+        if (profileMenu) {
+            profileMenu.style.display = 'none';
+        }
+        
+        // Open the profile modal
+        const profileModal = document.getElementById('profileModal');
+        if (profileModal) {
+            profileModal.style.display = 'block';
+            populateProfileForm();
+        }
+    }
+
+    function closeProfileModal() {
+        const profileModal = document.getElementById('profileModal');
+        if (profileModal) {
+            profileModal.style.display = 'none';
+        }
+    }
+
+    function populateProfileForm() {
+        if (currentCustomer) {
+            document.getElementById('profileFullName').value = currentCustomer.FullName || '';
+            document.getElementById('profileEmail').value = currentCustomer.Email || '';
+            document.getElementById('profilePhone').value = currentCustomer.Phone || '';
+            document.getElementById('profileAddress').value = currentCustomer.Address || '';
+            document.getElementById('profileCustomerId').value = currentCustomer.CustomerID || '';
+            
+            // Update account statistics
+            document.getElementById('totalOrders').textContent = currentCustomer.TotalOrders || '0';
+            document.getElementById('memberSince').textContent = currentCustomer.MemberSince || '2024';
+        }
+    }
+
+    function changeEmail() {
+        const emailInput = document.getElementById('profileEmail');
+        if (emailInput.readOnly) {
+            emailInput.readOnly = false;
+            emailInput.focus();
+            emailInput.style.borderColor = '#667eea';
+        }
+    }
+
+    function changePhone() {
+        const phoneInput = document.getElementById('profilePhone');
+        if (phoneInput.readOnly) {
+            phoneInput.readOnly = false;
+            phoneInput.focus();
+            phoneInput.style.borderColor = '#667eea';
+        }
+    }
+
+    function selectProfileImage() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png';
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 1024 * 1024) { // 1MB limit
+                    showNotification('File size must be less than 1MB', 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Update profile picture display
+                    const profilePicture = document.querySelector('#profileModal .fas.fa-user').parentElement;
+                    profilePicture.style.backgroundImage = `url(${e.target.result})`;
+                    profilePicture.style.backgroundSize = 'cover';
+                    profilePicture.style.backgroundPosition = 'center';
+                    profilePicture.innerHTML = '';
+                    showNotification('Profile picture updated successfully!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+        input.click();
+    }
+
+    function customerLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            // Clear customer data
+            currentCustomer = null;
+            localStorage.removeItem('morebites_customer');
+            sessionStorage.removeItem('morebites_customer');
+            
+            // Update profile display
+            updateProfileDisplay();
+            
+            // Clear cart
+            cart = [];
+            localStorage.removeItem('morebites_cart');
+            updateCartDisplay();
+            
+            // Show notification
+            showNotification('You have been logged out successfully', 'success');
+            
+            // Redirect to login page after a short delay
+            setTimeout(() => {
+                window.location.href = '../../login.html';
+            }, 1500);
+        }
+    }
+
+    // Handle profile form submission
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileForm = document.getElementById('profileForm');
+        if (profileForm) {
+            profileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveProfileChanges();
+            });
+        }
+    });
+
+    function saveProfileChanges() {
+        if (!currentCustomer) {
+            showNotification('No customer data found', 'error');
+            return;
+        }
+
+        const formData = {
+            FullName: document.getElementById('profileFullName').value,
+            Email: document.getElementById('profileEmail').value,
+            Phone: document.getElementById('profilePhone').value,
+            Address: document.getElementById('profileAddress').value
+        };
+
+        // Validate required fields
+        if (!formData.FullName.trim()) {
+            showNotification('Full name is required', 'error');
+            return;
+        }
+
+        // Update current customer data
+        currentCustomer.FullName = formData.FullName;
+        currentCustomer.Email = formData.Email;
+        currentCustomer.Phone = formData.Phone;
+        currentCustomer.Address = formData.Address;
+
+        // Save to localStorage
+        localStorage.setItem('morebites_customer', JSON.stringify(currentCustomer));
+
+        // Update profile display in header
+        updateProfileDisplay();
+
+        // Show success message
+        showNotification('Profile updated successfully!', 'success');
+
+        // Close modal after a short delay
+        setTimeout(() => {
+            closeProfileModal();
+        }, 1500);
+    }
+
+    // Close profile modal when clicking outside
+    document.addEventListener('click', function(e) {
+        const profileMenu = document.getElementById('profileMenu');
+        const profileButton = document.getElementById('profileButton');
+        const profileModal = document.getElementById('profileModal');
+        
+        if (profileMenu && profileButton && !profileButton.contains(e.target) && !profileMenu.contains(e.target)) {
+            profileMenu.style.display = 'none';
+        }
+        
+        if (profileModal && e.target === profileModal) {
+            closeProfileModal();
+        }
+    });
     </script>
+
+    <!-- Profile Management Modal -->
+    <div id="profileModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px; width: 90%;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #ecf0f1;">
+                <h3 style="margin: 0; color: #2c3e50; font-size: 1.5rem;">
+                    <i class="fas fa-user" style="color: #667eea; margin-right: 10px;"></i>
+                    My Profile
+                </h3>
+                <span class="close" onclick="closeProfileModal()" style="font-size: 24px; cursor: pointer; color: #95a5a6;">&times;</span>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <div style="display: flex; min-height: 500px;">
+                    <!-- Profile Form Section -->
+                    <div style="flex: 1; padding: 30px; border-right: 1px solid #ecf0f1;">
+                        <p style="color: #7f8c8d; margin-bottom: 25px; font-size: 0.9rem;">Manage and protect your account</p>
+                        
+                        <form id="profileForm">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">Full Name</label>
+                                <input type="text" id="profileFullName" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;" required>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">Email Address</label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="email" id="profileEmail" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;" readonly>
+                                    <button type="button" onclick="changeEmail()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Change</button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">Phone Number</label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="tel" id="profilePhone" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;" readonly>
+                                    <button type="button" onclick="changePhone()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Change</button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">Delivery Address</label>
+                                <textarea id="profileAddress" rows="3" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; resize: vertical;" placeholder="Enter your complete delivery address"></textarea>
+                            </div>
+                            
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">Customer ID</label>
+                                <input type="text" id="profileCustomerId" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; background: #f8f9fa;" readonly>
+                            </div>
+                            
+                            <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 500; width: 100%;">
+                                <i class="fas fa-save" style="margin-right: 8px;"></i>
+                                Save Changes
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Profile Picture Section -->
+                    <div style="flex: 0 0 300px; padding: 30px; background: #f8f9fa; display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                            <i class="fas fa-user" style="font-size: 3rem; color: white;"></i>
+                        </div>
+                        
+                        <button onclick="selectProfileImage()" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; margin-bottom: 15px;">
+                            <i class="fas fa-camera" style="margin-right: 8px;"></i>
+                            Select Image
+                        </button>
+                        
+                        <div style="text-align: center; color: #7f8c8d; font-size: 0.8rem;">
+                            <p style="margin: 5px 0;">File size: maximum 1 MB</p>
+                            <p style="margin: 5px 0;">File extension: .JPEG, .PNG</p>
+                        </div>
+                        
+                        <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 8px; width: 100%;">
+                            <h4 style="margin: 0 0 15px 0; color: #2c3e50; font-size: 1rem;">Account Statistics</h4>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="color: #7f8c8d;">Total Orders:</span>
+                                <span id="totalOrders" style="font-weight: 500; color: #2c3e50;">0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="color: #7f8c8d;">Member Since:</span>
+                                <span id="memberSince" style="font-weight: 500; color: #2c3e50;">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Dashboard Enhancement Script -->
+    <script src="../../customer_dashboard_enhancement.js"></script>
 </body>
 </html>

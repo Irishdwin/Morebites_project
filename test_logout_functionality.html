@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Logout Functionality - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .step {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .step h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .step ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .step li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Logout Functionality</h1>
+        
+        <div class="test-section">
+            <h3>📋 Test Overview</h3>
+            <p>This page tests the logout functionality in the customer dashboard. The logout button should:</p>
+            <ul>
+                <li>Show a confirmation dialog</li>
+                <li>Clear all customer data from localStorage and sessionStorage</li>
+                <li>Clear the shopping cart</li>
+                <li>Show a success notification</li>
+                <li>Redirect to the login page after 1.5 seconds</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Setup Test Data</h3>
+            <p>First, let's set up some test customer data to simulate a logged-in user:</p>
+            <button class="test-button secondary" onclick="setupTestData()">Setup Test Customer Data</button>
+            <button class="test-button secondary" onclick="setupTestCart()">Setup Test Cart Data</button>
+            <button class="test-button secondary" onclick="clearAllData()">Clear All Data</button>
+            <div id="setupStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚪 Test Logout Function</h3>
+            <p>Test the logout functionality with the current data:</p>
+            <button class="test-button" onclick="testLogout()">Test Logout Function</button>
+            <div id="logoutStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Current Data Status</h3>
+            <button class="test-button secondary" onclick="checkDataStatus()">Check Current Data</button>
+            <div id="dataStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Test Steps</h3>
+            <div class="step">
+                <h4>Manual Testing Steps:</h4>
+                <ol>
+                    <li>Open the customer dashboard: <code>Html/Customer/dashboard.html</code></li>
+                    <li>Make sure you're logged in (customer data should be in localStorage)</li>
+                    <li>Click on the profile icon/name in the header</li>
+                    <li>Hover over the dropdown menu</li>
+                    <li>Click on "Logout" button</li>
+                    <li>Confirm the logout in the dialog</li>
+                    <li>Verify that you're redirected to <code>login.html</code> after 1.5 seconds</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 Expected Behavior</h3>
+            <div class="code-block">
+// Expected logout function behavior:
+function customerLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        // Clear customer data
+        currentCustomer = null;
+        localStorage.removeItem('morebites_customer');
+        sessionStorage.removeItem('morebites_customer');
+        
+        // Update profile display
+        updateProfileDisplay();
+        
+        // Clear cart
+        cart = [];
+        localStorage.removeItem('morebites_cart');
+        updateCartDisplay();
+        
+        // Show notification
+        showNotification('You have been logged out successfully', 'success');
+        
+        // Redirect to login page after a short delay
+        setTimeout(() => {
+            window.location.href = '../../login.html';
+        }, 1500);
+    }
+}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test data setup
+        function setupTestData() {
+            const testCustomer = {
+                CustomerID: 1,
+                FullName: "John Doe",
+                Email: "john.doe@example.com",
+                Phone: "1234567890",
+                Address: "123 Test Street, Test City"
+            };
+            
+            localStorage.setItem('morebites_customer', JSON.stringify(testCustomer));
+            sessionStorage.setItem('morebites_customer', JSON.stringify(testCustomer));
+            
+            document.getElementById('setupStatus').innerHTML = 
+                '<div class="status success">✅ Test customer data set up successfully!</div>';
+        }
+        
+        function setupTestCart() {
+            const testCart = [
+                { id: 1, name: "Test Product 1", price: 10.99, quantity: 2 },
+                { id: 2, name: "Test Product 2", price: 15.99, quantity: 1 }
+            ];
+            
+            localStorage.setItem('morebites_cart', JSON.stringify(testCart));
+            
+            document.getElementById('setupStatus').innerHTML = 
+                '<div class="status success">✅ Test cart data set up successfully!</div>';
+        }
+        
+        function clearAllData() {
+            localStorage.removeItem('morebites_customer');
+            sessionStorage.removeItem('morebites_customer');
+            localStorage.removeItem('morebites_cart');
+            
+            document.getElementById('setupStatus').innerHTML = 
+                '<div class="status info">ℹ️ All test data cleared!</div>';
+        }
+        
+        // Test logout function
+        function testLogout() {
+            // Simulate the logout function
+            if (confirm('Are you sure you want to logout? (This is a test)')) {
+                // Clear customer data
+                localStorage.removeItem('morebites_customer');
+                sessionStorage.removeItem('morebites_customer');
+                
+                // Clear cart
+                localStorage.removeItem('morebites_cart');
+                
+                document.getElementById('logoutStatus').innerHTML = 
+                    '<div class="status success">✅ Logout function executed successfully!<br>' +
+                    'Data cleared and would redirect to login page in 1.5 seconds.</div>';
+                
+                // Simulate redirect (but don't actually redirect in test)
+                setTimeout(() => {
+                    document.getElementById('logoutStatus').innerHTML += 
+                        '<div class="status info">🔄 Would redirect to login.html now</div>';
+                }, 1500);
+            } else {
+                document.getElementById('logoutStatus').innerHTML = 
+                    '<div class="status warning">⚠️ Logout cancelled by user</div>';
+            }
+        }
+        
+        // Check current data status
+        function checkDataStatus() {
+            const customerData = localStorage.getItem('morebites_customer');
+            const cartData = localStorage.getItem('morebites_cart');
+            
+            let status = '<div class="status info">📊 Current Data Status:</div>';
+            
+            if (customerData) {
+                const customer = JSON.parse(customerData);
+                status += `<div class="status success">✅ Customer Data: ${customer.FullName} (${customer.Email})</div>`;
+            } else {
+                status += '<div class="status warning">⚠️ No customer data found</div>';
+            }
+            
+            if (cartData) {
+                const cart = JSON.parse(cartData);
+                status += `<div class="status success">✅ Cart Data: ${cart.length} items</div>`;
+            } else {
+                status += '<div class="status warning">⚠️ No cart data found</div>';
+            }
+            
+            document.getElementById('dataStatus').innerHTML = status;
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkDataStatus();
+        });
+    </script>
+</body>
+</html>

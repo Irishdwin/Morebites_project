@@ -61,33 +61,115 @@ class FormValidator {
             terms: formData.get('terms')
         };
 
-        // Full name validation
-        if (data.fullName.length < 2) {
-            errors.push('Full name must be at least 2 characters long.');
+        // 1. Required field validation
+        if (!data.fullName || !data.email || !data.password) {
+            errors.push('❌ All required fields must be filled. Full name, email, and password are mandatory.');
         }
 
-        // Email validation
-        if (!CONFIG.EMAIL_REGEX.test(data.email)) {
-            errors.push('Please enter a valid email address.');
+        // 2. Full name validation - STRICT
+        if (data.fullName) {
+            if (data.fullName.length < 2) {
+                errors.push('❌ Full name must be at least 2 characters long.');
+            }
+            if (data.fullName.length > 100) {
+                errors.push('❌ Full name cannot exceed 100 characters.');
+            }
+            if (!/^[a-zA-Z\s\-\'\.]+$/.test(data.fullName)) {
+                errors.push('❌ Full name can only contain letters, spaces, hyphens, apostrophes, and periods.');
+            }
+            if (/\s{2,}/.test(data.fullName)) {
+                errors.push('❌ Full name cannot contain multiple consecutive spaces.');
+            }
+            if (/^[\s\-\.\']+$/.test(data.fullName)) {
+                errors.push('❌ Full name cannot consist only of spaces, hyphens, periods, or apostrophes.');
+            }
         }
 
-        // Phone validation (optional). Accept any phone string without strict format.
-        // No validation applied to phone to allow any format as requested.
+        // 3. Email validation - STRICT
+        if (data.email) {
+            if (!CONFIG.EMAIL_REGEX.test(data.email)) {
+                errors.push('❌ Please enter a valid email address.');
+            }
+            if (data.email.length > 255) {
+                errors.push('❌ Email address is too long (maximum 255 characters).');
+            }
+            if (/[<>"']/.test(data.email)) {
+                errors.push('❌ Email contains invalid characters.');
+            }
+            if (/\.{2,}|@{2,}/.test(data.email)) {
+                errors.push('❌ Email format is invalid.');
+            }
+            if (/^\.|\.$/.test(data.email)) {
+                errors.push('❌ Email cannot start or end with a dot.');
+            }
+        }
 
-        // Password validation
+        // 4. Phone validation - STRICT (if provided)
+        if (data.phone) {
+            if (data.phone.length < 7 || data.phone.length > 20) {
+                errors.push('❌ Phone number must be between 7 and 20 characters.');
+            }
+            if (!/^[\d\s\-\+\(\)]+$/.test(data.phone)) {
+                errors.push('❌ Phone number contains invalid characters.');
+            }
+            const phoneDigits = data.phone.replace(/[^\d]/g, '');
+            if (/^(.)\1+$/.test(phoneDigits)) {
+                errors.push('❌ Phone number cannot consist of repeated digits.');
+            }
+            if (/^(000|111|222|333|444|555|666|777|888|999)/.test(phoneDigits)) {
+                errors.push('❌ Please enter a valid phone number.');
+            }
+        }
+
+        // 5. Address validation - STRICT (if provided)
+        if (data.address) {
+            if (data.address.length > 500) {
+                errors.push('❌ Address is too long (maximum 500 characters).');
+            }
+            if (data.address.length < 5) {
+                errors.push('❌ Address is too short. Please provide a complete address.');
+            }
+            if (/^(.)\1+$/.test(data.address)) {
+                errors.push('❌ Address cannot consist of repeated characters.');
+            }
+            if (/^\d+$/.test(data.address)) {
+                errors.push('❌ Address cannot consist only of numbers.');
+            }
+        }
+
+        // 6. Password validation - STRICT
         const passwordValidation = PasswordValidator.validate(data.password);
         if (!passwordValidation.isValid) {
-            errors.push('Password does not meet the requirements.');
+            errors.push('❌ Password does not meet the requirements.');
         }
 
-        // Confirm password validation
+        // Check for weak passwords
+        const weakPasswords = [
+            'password', '12345678', 'qwerty123', 'abc12345', 'password123',
+            'admin123', 'user123', 'test123', 'demo123', 'sample123'
+        ];
+        if (weakPasswords.includes(data.password.toLowerCase())) {
+            errors.push('❌ Password is too common and easily guessable.');
+        }
+
+        // Check for repeated characters
+        if (/^(.)\1+$/.test(data.password)) {
+            errors.push('❌ Password cannot consist of repeated characters.');
+        }
+
+        // Check for sequential patterns
+        if (/123456|234567|345678|456789|567890|abcdef|bcdefg|cdefgh|defghi|efghij|fghijk|ghijkl|hijklm|ijklmn|jklmno|klmnop|lmnopq|mnopqr|nopqrs|opqrst|pqrstu|qrstuv|rstuvw|stuvwx|tuvwxy|uvwxyz/.test(data.password.toLowerCase())) {
+            errors.push('❌ Password contains sequential patterns.');
+        }
+
+        // 7. Confirm password validation
         if (data.password !== data.confirmPassword) {
-            errors.push('Passwords do not match.');
+            errors.push('❌ Passwords do not match.');
         }
 
-        // Terms validation
+        // 8. Terms validation
         if (!data.terms) {
-            errors.push('You must agree to the Terms of Service and Privacy Policy.');
+            errors.push('❌ You must agree to the Terms of Service and Privacy Policy.');
         }
 
         return {
@@ -216,6 +298,18 @@ class SignupAPI {
 
             const result = await response.json();
             console.log('Registration API Response:', result);
+            
+            // Additional safety check - ensure we don't return success if there's an error message
+            if (result.success && result.message && (
+                result.message.toLowerCase().includes('already exists') ||
+                result.message.toLowerCase().includes('email already exists') ||
+                result.message.toLowerCase().includes('full name already exists') ||
+                result.message.toLowerCase().includes('please use a different email') ||
+                result.message.toLowerCase().includes('already registered')
+            )) {
+                console.log('API returned success but has error message - overriding to false');
+                result.success = false;
+            }
 
             return result;
         } catch (error) {
@@ -224,34 +318,6 @@ class SignupAPI {
         }
     }
 
-    /**
-     * Auto-login after successful registration
-     * @param {Object} credentials - Login credentials
-     * @param {string} credentials.email - User's email
-     * @param {string} credentials.password - User's password
-     * @returns {Promise<Object>} Login result
-     */
-    static async autoLogin(credentials) {
-        try {
-            const response = await fetch(`${CONFIG.API_BASE_URL}/login_api.php`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(credentials)
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            return await response.json();
-        } catch (error) {
-            console.error('Auto-login Error:', error);
-            throw error;
-        }
-    }
 
     /**
      * Check if email already exists
@@ -287,6 +353,8 @@ class SignupManager {
     constructor() {
         this.form = null;
         this.submitButton = null;
+        this.isProcessing = false;
+        this.eventListenersAttached = false;
         this.init();
     }
 
@@ -303,8 +371,15 @@ class SignupManager {
     }
 
     setupEventListeners() {
+        // Prevent multiple event listeners
+        if (this.eventListenersAttached) {
+            console.log('Event listeners already attached, skipping');
+            return;
+        }
+        
         // Form submission
         this.form.addEventListener('submit', (e) => this.handleSignup(e));
+        this.eventListenersAttached = true;
         
         // Real-time password validation
         const passwordInput = document.getElementById('password');
@@ -323,6 +398,7 @@ class SignupManager {
         if (emailInput) {
             emailInput.addEventListener('blur', (e) => this.handleEmailBlur(e));
             emailInput.addEventListener('input', (e) => this.handleEmailInput(e));
+            emailInput.addEventListener('keyup', (e) => this.handleEmailKeyup(e));
         }
 
         // Password toggle buttons
@@ -382,10 +458,28 @@ class SignupManager {
     handleEmailInput(event) {
         // Clear any previous email validation styling
         event.target.style.borderColor = '#e9ecef';
+        event.target.style.backgroundColor = '';
         this.clearEmailValidationMessage();
+        this.enableSubmitButton(); // Re-enable button when user starts typing
+    }
+
+    handleEmailKeyup(event) {
+        // Debounced email validation on keyup
+        clearTimeout(this.emailValidationTimeout);
+        this.emailValidationTimeout = setTimeout(() => {
+            const email = event.target.value.trim();
+            if (email && CONFIG.EMAIL_REGEX.test(email) && email.length > 5) {
+                this.handleEmailBlur(event);
+            }
+        }, 1000); // Wait 1 second after user stops typing
     }
 
     async handleEmailBlur(event) {
+        // Don't check email if signup is in progress
+        if (this.isProcessing) {
+            return;
+        }
+        
         const email = event.target.value.trim();
         if (!email || !CONFIG.EMAIL_REGEX.test(email)) {
             return; // Don't check if email is invalid format
@@ -394,11 +488,17 @@ class SignupManager {
         try {
             const exists = await SignupAPI.checkEmailExists(email);
             if (exists) {
-                this.showEmailValidationMessage('This email is already registered. Please use a different email.', 'error');
+                this.showEmailValidationMessage('❌ This email is already registered. Please use a different email address.', 'error');
                 event.target.style.borderColor = '#e74c3c';
+                event.target.style.backgroundColor = '#fdf2f2';
+                // Disable submit button if email exists
+                this.disableSubmitButton();
             } else {
-                this.showEmailValidationMessage('Email is available!', 'success');
+                this.showEmailValidationMessage('✅ Email is available! You can proceed with this email.', 'success');
                 event.target.style.borderColor = '#27ae60';
+                event.target.style.backgroundColor = '#f0fff4';
+                // Re-enable submit button if email is available
+                this.enableSubmitButton();
             }
         } catch (error) {
             console.error('Email validation error:', error);
@@ -440,6 +540,24 @@ class SignupManager {
         }
     }
 
+    disableSubmitButton() {
+        if (this.submitButton) {
+            this.submitButton.disabled = true;
+            this.submitButton.style.opacity = '0.6';
+            this.submitButton.style.cursor = 'not-allowed';
+            this.submitButton.title = 'Please use a different email address';
+        }
+    }
+
+    enableSubmitButton() {
+        if (this.submitButton) {
+            this.submitButton.disabled = false;
+            this.submitButton.style.opacity = '1';
+            this.submitButton.style.cursor = 'pointer';
+            this.submitButton.title = '';
+        }
+    }
+
     formatPhoneNumber(input) {
         // Allow any phone number format; do not alter user input.
         return;
@@ -447,6 +565,18 @@ class SignupManager {
 
     async handleSignup(event) {
         event.preventDefault();
+        
+        // Prevent double submission - STRICT CHECK
+        if (this.isProcessing) {
+            console.log('Signup already in progress, ignoring duplicate submission');
+            return;
+        }
+        
+        // Additional check - disable form submission
+        if (this.submitButton.disabled) {
+            console.log('Submit button already disabled, ignoring submission');
+            return;
+        }
         
         UIManager.hideError();
         UIManager.hideSuccess();
@@ -463,40 +593,89 @@ class SignupManager {
     }
 
     async processSignup(userData) {
+        // Double-check to prevent race conditions
+        if (this.isProcessing) {
+            console.log('ProcessSignup: Already processing, ignoring duplicate call');
+            return;
+        }
+        
+        this.isProcessing = true;
         UIManager.setButtonLoading(this.submitButton, true);
 
         try {
             console.log('Starting signup process for:', { ...userData, password: '[HIDDEN]' });
             
+            // First, double-check email availability before proceeding
+            const emailExists = await SignupAPI.checkEmailExists(userData.email);
+            if (emailExists) {
+                UIManager.showError('❌ This email is already registered. Please use a different email address.');
+                this.disableSubmitButton();
+                return;
+            }
+            
             // Register user (this will save to both 'users' and 'customer' tables)
             const result = await SignupAPI.registerUser(userData);
+            
+            console.log('Signup API result:', result);
+            console.log('Result success:', result.success);
+            console.log('Result message:', result.message);
+            
+            // Double-check: if there's an error message, treat it as failure
+            if (result.success && result.message && (
+                result.message.toLowerCase().includes('already exists') ||
+                result.message.toLowerCase().includes('email already exists') ||
+                result.message.toLowerCase().includes('full name already exists') ||
+                result.message.toLowerCase().includes('please use a different email') ||
+                result.message.toLowerCase().includes('already registered')
+            )) {
+                console.log('Overriding success=false due to error message');
+                result.success = false;
+            }
             
             if (result.success) {
                 console.log('Signup successful:', result.data);
                 
-                // Show success message with database info
-                const successMessage = `Account created successfully! 
-                    User ID: ${result.data.userID}, 
-                    Customer ID: ${result.data.customerID}`;
+                // Show brief success message
+                const successMessage = `🎉 Account created successfully! Redirecting to login page...`;
                 UIManager.showSuccess(successMessage);
                 
                 // Reset form
                 this.form.reset();
                 this.resetPasswordRequirements();
                 this.clearEmailValidationMessage();
+                this.enableSubmitButton();
                 
-                // Show database integration confirmation
-                this.showDatabaseIntegrationInfo(result.data);
-                
-                // Auto-login after successful signup
-                await this.autoLoginAfterSignup(userData);
+                // Automatically redirect to login page after 2 seconds
+                setTimeout(() => {
+                    window.location.href = '../../login.html';
+                }, 2000);
             } else {
-                UIManager.showError(result.message || 'Signup failed. Please try again.');
+                // Check if it's an existing user error (email or name)
+                const errorMessage = result.message ? result.message.toLowerCase() : '';
+                console.log('Error message received:', result.message);
+                console.log('Error message (lowercase):', errorMessage);
+                
+                if (errorMessage.includes('already exists') || 
+                    errorMessage.includes('email already exists') ||
+                    errorMessage.includes('full name already exists') ||
+                    errorMessage.includes('please use a different email') ||
+                    errorMessage.includes('already registered')) {
+                    // Stay on signup page and show error
+                    console.log('Existing user detected, staying on signup page');
+                    UIManager.showError(`❌ ${result.message}`);
+                    this.disableSubmitButton();
+                    // Don't redirect - user stays on signup page
+                } else {
+                    // Other errors - show error message
+                    console.log('Other error detected, showing error message');
+                    UIManager.showError(result.message || 'Signup failed. Please try again.');
+                }
             }
         } catch (error) {
             console.error('Signup Error:', error);
             UIManager.showError(error.message || 'Something went wrong. Please try again.');
         } finally {
+            this.isProcessing = false;
             UIManager.setButtonLoading(this.submitButton, false);
         }
     }
@@ -514,12 +693,15 @@ class SignupManager {
         `;
         infoDiv.innerHTML = `
             <h4 style="margin: 0 0 10px 0; color: #155724;">
-                <i class="fas fa-database"></i> Database Integration Complete
+                <i class="fas fa-database"></i> Account Created Successfully
             </h4>
             <p style="margin: 5px 0;"><strong>Users Table:</strong> Record created with ID ${data.userID}</p>
             <p style="margin: 5px 0;"><strong>Customer Table:</strong> Profile created with ID ${data.customerID}</p>
             <p style="margin: 5px 0;"><strong>Role:</strong> Customer (RoleID: 2)</p>
             <p style="margin: 5px 0;"><strong>Status:</strong> Ready for login</p>
+            <p style="margin: 10px 0 0 0; font-weight: bold; color: #0d4f0d;">
+                <i class="fas fa-info-circle"></i> You can now sign in with your credentials using the link above.
+            </p>
         `;
         
         // Insert after the form
@@ -533,27 +715,6 @@ class SignupManager {
         }, 5000);
     }
 
-    async autoLoginAfterSignup(userData) {
-        try {
-            const loginData = {
-                email: userData.email,
-                password: userData.password
-            };
-
-            const result = await SignupAPI.autoLogin(loginData);
-            
-            if (result.success && result.data.roleID === 2) {
-                // Store under consistent key used across dashboards
-                sessionStorage.setItem('morebites_user', JSON.stringify(result.data));
-                window.location.href = result.data.dashboardUrl;
-            } else {
-                window.location.href = '../../login.html?message=account_created';
-            }
-        } catch (error) {
-            console.error('Auto-login failed:', error);
-            window.location.href = '../../login.html?message=account_created';
-        }
-    }
 
     resetPasswordRequirements() {
         const requirements = ['length', 'uppercase', 'lowercase', 'number'];

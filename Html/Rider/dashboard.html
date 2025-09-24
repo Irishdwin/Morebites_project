@@ -498,9 +498,60 @@
             transform: scale(1.1);
             box-shadow: 0 8px 30px rgba(0,0,0,0.4);
         }
+        
+        /* Loading and Error States */
+        .loading-state, .error-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .loading-state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #3498db;
+        }
+        
+        .error-state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #e74c3c;
+        }
+        
+        .error-state button {
+            margin-top: 1rem;
+        }
     </style>
 </head>
 <body>
+    <script>
+        (function enforceRiderAccess(){
+            try {
+                const stored = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+                if (!stored) {
+                    window.location.href = '/new_morebites/login.html';
+                    return;
+                }
+                const user = JSON.parse(stored);
+                if (user && typeof user.roleID !== 'undefined') {
+                    if (user.roleID !== 3) {
+                        if (user.roleID === 1) {
+                            window.location.href = '/new_morebites/Html/Admin/dashboard.html';
+                        } else if (user.roleID === 2) {
+                            window.location.href = '/new_morebites/Html/Customer/dashboard.html';
+                        } else {
+                            window.location.href = '/new_morebites/login.html';
+                        }
+                        return;
+                    }
+                } else {
+                    window.location.href = '/new_morebites/login.html';
+                }
+            } catch (e) {
+                window.location.href = '/new_morebites/login.html';
+            }
+        })();
+    </script>
     <!-- Header -->
     <header class="header">
         <div class="logo-section">
@@ -619,13 +670,16 @@
         <span id="notificationText"></span>
     </div>
 
+    <!-- Rider Delivery System -->
+    <script src="../../rider_delivery_system.js"></script>
+    
     <script>
         // Rider data based on database structure
         const currentRider = {
             RiderID: 1,
-            UserID: 5,
+            UserID: 15, // Use the existing rider UserID
             ContactNumber: '09111222333',
-            FullName: 'Mike Rider',
+            FullName: 'Rider User',
             Status: 'Available', // Available, Busy, Offline
             TotalDeliveries: 156,
             Rating: 4.9
@@ -719,7 +773,66 @@
         });
 
         // Load available deliveries
-        function loadAvailableDeliveries() {
+        async function loadAvailableDeliveries() {
+            const container = document.getElementById('availableDeliveries');
+            
+            try {
+                // Show loading state
+                container.innerHTML = `
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading available deliveries...</p>
+                    </div>
+                `;
+                
+                // Fetch available orders from API
+                const response = await fetch('/new_morebites/Api/Rider/get_available_orders.php?status=available');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    // Update the availableDeliveries array with real data
+                    availableDeliveries = data.data.map(order => ({
+                        OrderID: order.OrderID,
+                        CustomerName: order.CustomerName || 'Customer',
+                        CustomerPhone: order.CustomerPhone || 'N/A',
+                        CustomerAddress: order.CustomerAddress || 'N/A',
+                        DeliveryFee: 50, // Default delivery fee
+                        OrderTime: new Date(order.OrderDate),
+                        EstimatedTime: 20,
+                        Distance: '2.5 km',
+                        PaymentMethod: order.PaymentMethod || 'Cash on Delivery',
+                        TotalAmount: order.TotalAmount,
+                        OrderItems: order.OrderItems
+                    }));
+                    
+                    // Display the orders
+                    displayAvailableDeliveries();
+                } else {
+                    // No available orders
+                    availableDeliveries = [];
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>No Available Deliveries</h3>
+                            <p>Check back soon for new delivery opportunities!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading available deliveries:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Deliveries</h3>
+                        <p>Failed to load available deliveries. Please try again.</p>
+                        <button class="btn btn-primary" onclick="loadAvailableDeliveries()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Display available deliveries
+        function displayAvailableDeliveries() {
             const container = document.getElementById('availableDeliveries');
             
             if (availableDeliveries.length === 0) {
@@ -782,7 +895,67 @@
         }
 
         // Load current deliveries
-        function loadCurrentDeliveries() {
+        async function loadCurrentDeliveries() {
+            const container = document.getElementById('currentDeliveries');
+            
+            try {
+                // Show loading state
+                container.innerHTML = `
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading active deliveries...</p>
+                    </div>
+                `;
+                
+                // Fetch assigned orders from API
+                const response = await fetch(`/new_morebites/Api/Rider/get_available_orders.php?status=assigned&rider_id=${currentRider.UserID}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    // Update the currentDeliveries array with real data
+                    currentDeliveries = data.data.map(order => ({
+                        OrderID: order.OrderID,
+                        CustomerName: order.CustomerName || 'Customer',
+                        CustomerPhone: order.CustomerPhone || 'N/A',
+                        CustomerAddress: order.CustomerAddress || 'N/A',
+                        DeliveryFee: 50, // Default delivery fee
+                        PickupTime: new Date(order.AssignedTime || order.OrderDate),
+                        EstimatedTime: 20,
+                        Distance: '2.5 km',
+                        PaymentMethod: order.PaymentMethod || 'Cash on Delivery',
+                        TotalAmount: order.TotalAmount,
+                        OrderItems: order.OrderItems,
+                        Status: 'Accepted'
+                    }));
+                    
+                    // Display the orders
+                    displayCurrentDeliveries();
+                } else {
+                    // No active deliveries
+                    currentDeliveries = [];
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-motorcycle"></i>
+                            <h3>No Active Deliveries</h3>
+                            <p>Accept a delivery to get started!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading current deliveries:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Active Deliveries</h3>
+                        <p>Failed to load active deliveries. Please try again.</p>
+                        <button class="btn btn-primary" onclick="loadCurrentDeliveries()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Display current deliveries
+        function displayCurrentDeliveries() {
             const container = document.getElementById('currentDeliveries');
             
             if (currentDeliveries.length === 0) {
@@ -848,7 +1021,7 @@
         }
 
         // Accept delivery
-        function acceptDelivery(orderId) {
+        async function acceptDelivery(orderId) {
             if (currentRider.Status !== 'Available') {
                 showNotification('You must be available to accept deliveries', 'error');
                 return;
@@ -858,23 +1031,48 @@
             if (!delivery) return;
 
             if (confirm(`Accept delivery for Order #${orderId}?`)) {
-                // Move from available to current
-                availableDeliveries = availableDeliveries.filter(d => d.OrderID !== orderId);
-                delivery.Status = 'Accepted';
-                delivery.PickupTime = new Date();
-                currentDeliveries.push(delivery);
+                try {
+                    // Show loading state
+                    showNotification('Accepting delivery...', 'info');
+                    
+                    // Make API call to accept delivery
+                    const response = await fetch('/new_morebites/Api/Rider/accept_delivery.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            orderID: orderId,
+                            riderID: currentRider.UserID, // Use UserID instead of RiderID
+                            acceptedTime: new Date().toISOString().slice(0, 19).replace('T', ' ')
+                        })
+                    });
 
-                // Update rider status
-                updateRiderStatus('Busy');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Move from available to current deliveries
+                        availableDeliveries = availableDeliveries.filter(d => d.OrderID !== orderId);
+                        delivery.Status = 'Accepted';
+                        delivery.PickupTime = new Date();
+                        currentDeliveries.push(delivery);
 
-                // Refresh displays
-                loadAvailableDeliveries();
-                loadCurrentDeliveries();
+                        // Update rider status
+                        updateRiderStatus('Busy');
 
-                showNotification(`Order #${orderId} accepted! Head to MoreBites to pick up the order.`);
+                        // Refresh displays
+                        displayAvailableDeliveries();
+                        displayCurrentDeliveries();
 
-                // Simulate order status update in backend
-                console.log(`Order ${orderId} accepted by rider ${currentRider.RiderID}`);
+                        showNotification(`Order #${orderId} accepted! Head to MoreBites to pick up the order.`, 'success');
+                    } else {
+                        showNotification(data.message || 'Failed to accept delivery', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error accepting delivery:', error);
+                    showNotification('Failed to accept delivery: ' + error.message, 'error');
+                }
             }
         }
 

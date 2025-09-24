@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management Test - MoreBites</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .test-case {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 4px solid #28a745;
+            background: #f8f9fa;
+        }
+        .test-case h4 {
+            margin: 0 0 10px 0;
+            color: #28a745;
+        }
+        .test-case p {
+            margin: 5px 0;
+        }
+        .code-block {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            margin: 10px 0;
+            border: 1px solid #e9ecef;
+        }
+        .status-good {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-info {
+            color: #007bff;
+            font-weight: bold;
+        }
+        .customer-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: #f8f9fa;
+        }
+        .customer-item {
+            padding: 8px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+        }
+        .customer-item:last-child {
+            border-bottom: none;
+        }
+        .customer-info {
+            flex: 1;
+        }
+        .customer-type {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .registered {
+            background: #d4edda;
+            color: #155724;
+        }
+        .guest {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Customer Management System Test</h1>
+        <p>This page tests the customer management system to ensure it only shows registered users and not guest customers.</p>
+        
+        <div class="test-section">
+            <h3>System Behavior</h3>
+            <div class="test-case">
+                <h4>✅ Customer Management Display</h4>
+                <p><strong>Expected:</strong> Only shows customers with UserID (registered users)</p>
+                <p><strong>Filter:</strong> INNER JOIN between customer and users tables</p>
+                <p><strong>Result:</strong> <span class="status-good">Guest customers are excluded</span></p>
+            </div>
+            
+            <div class="test-case">
+                <h4>✅ Guest Checkout Process</h4>
+                <p><strong>Expected:</strong> Guest customers can place orders without appearing in customer management</p>
+                <p><strong>Process:</strong> Creates customer record with UserID = NULL</p>
+                <p><strong>Result:</strong> <span class="status-good">Orders processed, customers not displayed</span></p>
+            </div>
+            
+            <div class="test-case">
+                <h4>✅ Registered User Checkout</h4>
+                <p><strong>Expected:</strong> Registered users use existing customer records</p>
+                <p><strong>Process:</strong> Updates existing customer record with UserID</p>
+                <p><strong>Result:</strong> <span class="status-good">Appears in customer management</span></p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Database Query Test</h3>
+            <p>Click the button below to test the customer management API:</p>
+            <button onclick="testCustomerAPI()">Test Customer Management API</button>
+            <button onclick="testAllCustomers()">Show All Customers (Including Guests)</button>
+            
+            <div id="customerResults" class="customer-list" style="display: none;">
+                <h4>Customer Management Results:</h4>
+                <div id="customerList"></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>SQL Queries Used</h3>
+            
+            <h4>Customer Management (Admin View):</h4>
+            <div class="code-block">
+SELECT c.CustomerID, c.FullName, c.Phone, c.Email, c.Address, c.CreatedAt, u.UserID, u.RoleID<br>
+FROM customer c<br>
+INNER JOIN users u ON c.UserID = u.UserID<br>
+ORDER BY c.CustomerID DESC
+            </div>
+            <p class="status-info">This query only returns customers who have a corresponding user account.</p>
+            
+            <h4>All Customers (Including Guests):</h4>
+            <div class="code-block">
+SELECT c.CustomerID, c.FullName, c.Phone, c.Email, c.Address, c.CreatedAt, c.UserID<br>
+FROM customer c<br>
+ORDER BY c.CustomerID DESC
+            </div>
+            <p class="status-info">This query returns all customers, including guest customers (UserID = NULL).</p>
+        </div>
+
+        <div class="test-section">
+            <h3>How It Works</h3>
+            <ul>
+                <li><strong>Registered Users:</strong> Created through signup process with UserID linking to users table</li>
+                <li><strong>Guest Customers:</strong> Created during checkout with UserID = NULL</li>
+                <li><strong>Customer Management:</strong> Uses INNER JOIN to only show customers with UserID</li>
+                <li><strong>Order Processing:</strong> Both types can place orders, but only registered users appear in management</li>
+                <li><strong>Data Integrity:</strong> Guest customer records exist for order tracking but are filtered out of management</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function testCustomerAPI() {
+            try {
+                const response = await fetch('Api/master_files/list_customers.php');
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('customerResults');
+                const listDiv = document.getElementById('customerList');
+                
+                if (data.success) {
+                    resultsDiv.style.display = 'block';
+                    listDiv.innerHTML = '';
+                    
+                    if (data.data.length === 0) {
+                        listDiv.innerHTML = '<p>No registered customers found.</p>';
+                    } else {
+                        data.data.forEach(customer => {
+                            const customerDiv = document.createElement('div');
+                            customerDiv.className = 'customer-item';
+                            customerDiv.innerHTML = `
+                                <div class="customer-info">
+                                    <strong>${customer.name}</strong> (ID: ${customer.customerID})<br>
+                                    <small>Email: ${customer.email || 'N/A'} | Phone: ${customer.phone || 'N/A'}</small>
+                                </div>
+                                <div class="customer-type registered">Registered User</div>
+                            `;
+                            listDiv.appendChild(customerDiv);
+                        });
+                    }
+                } else {
+                    listDiv.innerHTML = `<p style="color: red;">Error: ${data.message}</p>`;
+                    resultsDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error testing customer API:', error);
+                document.getElementById('customerList').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                document.getElementById('customerResults').style.display = 'block';
+            }
+        }
+
+        async function testAllCustomers() {
+            try {
+                // This would require a separate API endpoint to show all customers
+                // For now, we'll show a message explaining the difference
+                const listDiv = document.getElementById('customerList');
+                listDiv.innerHTML = `
+                    <p><strong>Note:</strong> The customer management API only shows registered users.</p>
+                    <p>To see all customers (including guests), you would need a separate query:</p>
+                    <div class="code-block">
+                        SELECT * FROM customer ORDER BY CustomerID DESC
+                    </div>
+                    <p>This would show both registered users (UserID NOT NULL) and guest customers (UserID IS NULL).</p>
+                `;
+                document.getElementById('customerResults').style.display = 'block';
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

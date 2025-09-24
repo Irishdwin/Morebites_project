@@ -202,6 +202,34 @@
     </style>
 </head>
 <body>
+    <script>
+        (function enforceKitchenAccess(){
+            try {
+                const stored = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+                if (!stored) {
+                    window.location.href = '/new_morebites/login.html';
+                    return;
+                }
+                const user = JSON.parse(stored);
+                if (user && typeof user.roleID !== 'undefined') {
+                    if (user.roleID !== 1) {
+                        if (user.roleID === 2) {
+                            window.location.href = '/new_morebites/Html/Customer/dashboard.html';
+                        } else if (user.roleID === 3) {
+                            window.location.href = '/new_morebites/Html/Rider/dashboard.html';
+                        } else {
+                            window.location.href = '/new_morebites/login.html';
+                        }
+                        return;
+                    }
+                } else {
+                    window.location.href = '/new_morebites/login.html';
+                }
+            } catch (e) {
+                window.location.href = '/new_morebites/login.html';
+            }
+        })();
+    </script>
     <div class="container">
         <header class="header">
             <div class="header-content">

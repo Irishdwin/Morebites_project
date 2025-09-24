@@ -7,6 +7,12 @@ let categories = [];
 let cart = [];
 let currentCustomer = null;
 
+// Product modal variables
+let currentPopupProduct = null;
+let popupQuantity = 1;
+let selectedPopupSize = null;
+let popupAction = null; // 'addtocart' or 'buynow'
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     console.log('MoreBites Customer Dashboard loaded successfully');
@@ -37,6 +43,9 @@ function updateCustomerDisplay() {
     
     if (currentCustomer && customerInfo && customerName) {
         customerName.textContent = currentCustomer.FullName || 'Customer';
+        customerInfo.style.display = 'flex';
+    } else if (customerInfo && customerName) {
+        customerName.textContent = 'Guest';
         customerInfo.style.display = 'flex';
     }
 }
@@ -90,6 +99,9 @@ function setupEventListeners() {
         checkoutForm.addEventListener('submit', handleCheckout);
     }
     
+    // Profile hover functionality
+    setupProfileHover();
+    
     // Close modals when clicking outside
     window.addEventListener('click', function(event) {
         const modals = document.querySelectorAll('.modal');
@@ -99,6 +111,38 @@ function setupEventListeners() {
             }
         });
     });
+}
+
+// Setup profile hover functionality
+function setupProfileHover() {
+    const profileButton = document.getElementById('profileButton');
+    const profileMenu = document.getElementById('profileMenu');
+    let hoverTimeout;
+    
+    if (profileButton && profileMenu) {
+        // Show menu on hover
+        profileButton.addEventListener('mouseenter', function() {
+            clearTimeout(hoverTimeout);
+            profileMenu.style.display = 'block';
+        });
+        
+        // Hide menu when mouse leaves
+        profileButton.addEventListener('mouseleave', function() {
+            hoverTimeout = setTimeout(() => {
+                profileMenu.style.display = 'none';
+            }, 200);
+        });
+        
+        // Keep menu open when hovering over it
+        profileMenu.addEventListener('mouseenter', function() {
+            clearTimeout(hoverTimeout);
+        });
+        
+        // Hide menu when mouse leaves the menu
+        profileMenu.addEventListener('mouseleave', function() {
+            profileMenu.style.display = 'none';
+        });
+    }
 }
 
 // Load products from API
@@ -202,9 +246,14 @@ function displayProducts(productsToShow) {
                 </div>
                 <div class="product-footer">
                     <div class="product-price">₱${parseFloat(product.Price || 0).toFixed(2)}</div>
-                    <button class="btn btn-primary add-to-cart-btn" onclick="addToCart(${product.ProductID})">
-                        <i class="fas fa-plus"></i> Add to Cart
-                    </button>
+                    <div class="product-actions">
+                        <button class="btn btn-primary add-to-cart-btn" onclick="addToCart(${product.ProductID})">
+                            <i class="fas fa-plus"></i> Add to Cart
+                        </button>
+                        <button class="btn btn-success buy-now-btn" onclick="buyNow(${product.ProductID})">
+                            <i class="fas fa-bolt"></i> Buy Now
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -262,14 +311,42 @@ function searchProducts() {
 
 // Cart Management
 function addToCart(productId) {
+    showProductPopup(productId, 'addtocart');
+}
+
+function buyNow(productId) {
+    showProductPopup(productId, 'buynow');
+}
+
+function showProductPopup(productId, action = 'addtocart') {
     const product = products.find(p => p.ProductID == productId);
     if (!product) {
         console.error('Product not found:', productId);
         return;
     }
     
+    currentPopupProduct = product;
+    popupQuantity = 1;
+    selectedPopupSize = null;
+    popupAction = action;
+    
+    // For separated code, we'll use a simple alert-based modal
+    const message = action === 'addtocart' 
+        ? `Add "${product.ProductName}" to cart?` 
+        : `Buy "${product.ProductName}" now?`;
+    
+    if (confirm(message)) {
+        if (action === 'addtocart') {
+            addToCartDirect(product);
+        } else {
+            buyNowDirect(product);
+        }
+    }
+}
+
+function addToCartDirect(product) {
     // Check if product already in cart
-    const existingItem = cart.find(item => item.ProductID == productId);
+    const existingItem = cart.find(item => item.ProductID == product.ProductID);
     
     if (existingItem) {
         existingItem.Quantity += 1;
@@ -285,10 +362,19 @@ function addToCart(productId) {
     
     saveCartToStorage();
     updateCartDisplay();
-    showAddToCartAnimation(productId);
+    showAddToCartAnimation(product.ProductID);
     
     // Show success message
     showNotification(`${product.ProductName} added to cart!`, 'success');
+}
+
+function buyNowDirect(product) {
+    // Add to cart first
+    addToCartDirect(product);
+    
+    // Then redirect to checkout (simplified for separated code)
+    alert('Redirecting to checkout...');
+    // In real implementation, this would redirect to checkout page
 }
 
 function removeFromCart(productId) {
@@ -701,4 +787,46 @@ if (!document.getElementById('customerAnimations')) {
     style.id = 'customerAnimations';
     style.textContent = animationCSS;
     document.head.appendChild(style);
+}
+
+// Profile Management Functions
+function showMyAccount() {
+    // Close the dropdown menu first
+    const profileMenu = document.getElementById('profileMenu');
+    if (profileMenu) {
+        profileMenu.style.display = 'none';
+    }
+    
+    // For the separated code version, we'll show customer info in an alert
+    // In the full implementation, this would open a profile management modal
+    if (currentCustomer) {
+        alert(`My Account\n\nName: ${currentCustomer.FullName}\nEmail: ${currentCustomer.Email}\nPhone: ${currentCustomer.Phone}\nAddress: ${currentCustomer.Address}\n\nNote: Full profile management modal would open here in the complete implementation.`);
+    } else {
+        alert('No customer data found. Please log in first.');
+    }
+}
+
+function customerLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        // Clear customer data
+        currentCustomer = null;
+        localStorage.removeItem('currentCustomer');
+        sessionStorage.removeItem('currentCustomer');
+        
+        // Update profile display
+        updateCustomerDisplay();
+        
+        // Clear cart
+        cart = [];
+        localStorage.removeItem('morebites_cart');
+        updateCartDisplay();
+        
+        // Show notification
+        showNotification('You have been logged out successfully', 'success');
+        
+        // Redirect to login page after a short delay
+        setTimeout(() => {
+            window.location.href = '../../login.html';
+        }, 1500);
+    }
 }

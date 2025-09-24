@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation System Test - MoreBites</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #c0392b;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .test-case {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .test-case h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .test-input {
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 5px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        .expected-result {
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .expected-result.should-fail {
+            color: #dc3545;
+        }
+        .expected-result.should-pass {
+            color: #28a745;
+        }
+        @media (max-width: 768px) {
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Comprehensive Validation System Test</h1>
+            <p>Testing all validation scenarios to prevent account creation with problematic details</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🚫 Test Cases That Should FAIL (Account Creation Blocked)</h3>
+            
+            <div class="test-grid">
+                <div>
+                    <h4>❌ Invalid Full Names</h4>
+                    <div class="test-case">
+                        <div class="test-input">"A"</div>
+                        <div class="expected-result should-fail">Should fail: Too short</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"John123"</div>
+                        <div class="expected-result should-fail">Should fail: Contains numbers</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"John@Doe"</div>
+                        <div class="expected-result should-fail">Should fail: Contains special characters</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"John  Doe"</div>
+                        <div class="expected-result should-fail">Should fail: Multiple spaces</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"---"</div>
+                        <div class="expected-result should-fail">Should fail: Only special characters</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>❌ Invalid Emails</h4>
+                    <div class="test-case">
+                        <div class="test-input">"invalid-email"</div>
+                        <div class="expected-result should-fail">Should fail: No @ symbol</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"user@domain"</div>
+                        <div class="expected-result should-fail">Should fail: No TLD</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">".user@domain.com"</div>
+                        <div class="expected-result should-fail">Should fail: Starts with dot</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"user@domain.com."</div>
+                        <div class="expected-result should-fail">Should fail: Ends with dot</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"user@@domain.com"</div>
+                        <div class="expected-result should-fail">Should fail: Double @ symbol</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-grid">
+                <div>
+                    <h4>❌ Weak Passwords</h4>
+                    <div class="test-case">
+                        <div class="test-input">"password"</div>
+                        <div class="expected-result should-fail">Should fail: Too common</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"12345678"</div>
+                        <div class="expected-result should-fail">Should fail: Only numbers</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"abcdefgh"</div>
+                        <div class="expected-result should-fail">Should fail: Only lowercase</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"ABCDEFGH"</div>
+                        <div class="expected-result should-fail">Should fail: Only uppercase</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"123456"</div>
+                        <div class="expected-result should-fail">Should fail: Too short</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"aaaaaaaa"</div>
+                        <div class="expected-result should-fail">Should fail: Repeated characters</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"123456789"</div>
+                        <div class="expected-result should-fail">Should fail: Sequential pattern</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>❌ Invalid Phone Numbers</h4>
+                    <div class="test-case">
+                        <div class="test-input">"123"</div>
+                        <div class="expected-result should-fail">Should fail: Too short</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"123456789012345678901"</div>
+                        <div class="expected-result should-fail">Should fail: Too long</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"abc-def-ghij"</div>
+                        <div class="expected-result should-fail">Should fail: Contains letters</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"1111111111"</div>
+                        <div class="expected-result should-fail">Should fail: Repeated digits</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"0000000000"</div>
+                        <div class="expected-result should-fail">Should fail: Starts with 000</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-grid">
+                <div>
+                    <h4>❌ Invalid Addresses</h4>
+                    <div class="test-case">
+                        <div class="test-input">"123"</div>
+                        <div class="expected-result should-fail">Should fail: Too short</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"</div>
+                        <div class="expected-result should-fail">Should fail: Too long</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"aaaaaaaa"</div>
+                        <div class="expected-result should-fail">Should fail: Repeated characters</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"123456789"</div>
+                        <div class="expected-result should-fail">Should fail: Only numbers</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>❌ Security Threats</h4>
+                    <div class="test-case">
+                        <div class="test-input">"'; DROP TABLE users; --"</div>
+                        <div class="expected-result should-fail">Should fail: SQL injection attempt</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"<script>alert('xss')</script>"</div>
+                        <div class="expected-result should-fail">Should fail: XSS attempt</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"UNION SELECT * FROM users"</div>
+                        <div class="expected-result should-fail">Should fail: SQL injection keywords</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>✅ Test Cases That Should PASS (Account Creation Allowed)</h3>
+            
+            <div class="test-grid">
+                <div>
+                    <h4>✅ Valid Full Names</h4>
+                    <div class="test-case">
+                        <div class="test-input">"John Doe"</div>
+                        <div class="expected-result should-pass">Should pass: Normal name</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"Mary-Jane Smith"</div>
+                        <div class="expected-result should-pass">Should pass: With hyphen</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"O'Connor"</div>
+                        <div class="expected-result should-pass">Should pass: With apostrophe</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"Dr. Smith"</div>
+                        <div class="expected-result should-pass">Should pass: With period</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>✅ Valid Emails</h4>
+                    <div class="test-case">
+                        <div class="test-input">"user@example.com"</div>
+                        <div class="expected-result should-pass">Should pass: Standard email</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"test.user@domain.co.uk"</div>
+                        <div class="expected-result should-pass">Should pass: With subdomain</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"user+tag@example.org"</div>
+                        <div class="expected-result should-pass">Should pass: With plus sign</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-grid">
+                <div>
+                    <h4>✅ Strong Passwords</h4>
+                    <div class="test-case">
+                        <div class="test-input">"MySecure123"</div>
+                        <div class="expected-result should-pass">Should pass: Strong password</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"P@ssw0rd2024"</div>
+                        <div class="expected-result should-pass">Should pass: With special chars</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"RandomPass99"</div>
+                        <div class="expected-result should-pass">Should pass: Mixed case + numbers</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>✅ Valid Phone Numbers</h4>
+                    <div class="test-case">
+                        <div class="test-input">"09123456789"</div>
+                        <div class="expected-result should-pass">Should pass: Standard format</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"+63 912 345 6789"</div>
+                        <div class="expected-result should-pass">Should pass: International format</div>
+                    </div>
+                    <div class="test-case">
+                        <div class="test-input">"(0912) 345-6789"</div>
+                        <div class="expected-result should-pass">Should pass: With parentheses</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test Actions</h3>
+            <a href="../Html/login_signup/signup.html" class="btn" target="_blank">
+                <i class="fas fa-external-link-alt"></i> Open Signup Page to Test
+            </a>
+            <button class="btn btn-secondary" onclick="runValidationTests()">
+                <i class="fas fa-flask"></i> Run Automated Tests
+            </button>
+            <button class="btn btn-secondary" onclick="showTestInstructions()">
+                <i class="fas fa-info-circle"></i> Show Test Instructions
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Results</h3>
+            <div id="testResults">
+                <div class="status info">No tests run yet. Click the test buttons above to start testing.</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Validation Rules Summary</h3>
+            <div class="status info">
+                <h4>Full Name Rules:</h4>
+                <ul>
+                    <li>2-100 characters long</li>
+                    <li>Only letters, spaces, hyphens, apostrophes, periods</li>
+                    <li>No consecutive spaces</li>
+                    <li>Cannot be only special characters</li>
+                </ul>
+                
+                <h4>Email Rules:</h4>
+                <ul>
+                    <li>Valid email format</li>
+                    <li>Maximum 255 characters</li>
+                    <li>No invalid characters</li>
+                    <li>Cannot start/end with dots</li>
+                    <li>Must be unique in database</li>
+                </ul>
+                
+                <h4>Password Rules:</h4>
+                <ul>
+                    <li>8-128 characters long</li>
+                    <li>At least one uppercase letter</li>
+                    <li>At least one lowercase letter</li>
+                    <li>At least one number</li>
+                    <li>Not a common weak password</li>
+                    <li>No repeated characters</li>
+                    <li>No sequential patterns</li>
+                </ul>
+                
+                <h4>Phone Rules (Optional):</h4>
+                <ul>
+                    <li>7-20 characters long</li>
+                    <li>Only digits, spaces, hyphens, parentheses, plus sign</li>
+                    <li>No repeated digits</li>
+                    <li>Cannot start with 000, 111, etc.</li>
+                </ul>
+                
+                <h4>Address Rules (Optional):</h4>
+                <ul>
+                    <li>5-500 characters long</li>
+                    <li>No repeated characters</li>
+                    <li>Cannot be only numbers</li>
+                    <li>No malicious content</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runValidationTests() {
+            const testResults = document.getElementById('testResults');
+            testResults.innerHTML = `
+                <div class="status info">
+                    <h4>🧪 Automated Validation Tests</h4>
+                    <p>To run comprehensive tests:</p>
+                    <ol>
+                        <li>Open the signup page using the button above</li>
+                        <li>Try each test case from the "Should FAIL" section</li>
+                        <li>Verify that account creation is blocked with clear error messages</li>
+                        <li>Try each test case from the "Should PASS" section</li>
+                        <li>Verify that account creation proceeds (if email is unique)</li>
+                    </ol>
+                    <p><strong>Expected Behavior:</strong> Any problematic input should prevent account creation with clear error messages.</p>
+                </div>
+            `;
+        }
+
+        function showTestInstructions() {
+            const testResults = document.getElementById('testResults');
+            testResults.innerHTML = `
+                <div class="status warning">
+                    <h4>📋 Manual Testing Instructions</h4>
+                    <ol>
+                        <li><strong>Open Signup Page:</strong> Click the "Open Signup Page" button above</li>
+                        <li><strong>Test Invalid Cases:</strong> Try each "Should FAIL" test case and verify:</li>
+                        <ul>
+                            <li>Form shows validation errors</li>
+                            <li>Submit button is disabled or shows error</li>
+                            <li>Account creation is blocked</li>
+                            <li>Clear error messages are displayed</li>
+                        </ul>
+                        <li><strong>Test Valid Cases:</strong> Try each "Should PASS" test case and verify:</li>
+                        <ul>
+                            <li>Form accepts the input</li>
+                            <li>Submit button is enabled</li>
+                            <li>Account creation proceeds (if email is unique)</li>
+                        </ul>
+                        <li><strong>Test Email Uniqueness:</strong> Try using existing emails from your database</li>
+                        <li><strong>Verify Security:</strong> Try SQL injection and XSS attempts</li>
+                    </ol>
+                </div>
+            `;
+        }
+
+        // Auto-run instructions on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showTestInstructions();
+        });
+    </script>
+</body>
+</html>

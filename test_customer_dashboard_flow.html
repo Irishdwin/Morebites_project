@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Customer Dashboard Flow - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .flow-diagram {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .flow-step {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        
+        .flow-arrow {
+            color: #e74c3c;
+            font-size: 24px;
+            margin: 0 10px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .demo-customer {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .demo-customer h4 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .demo-customer .profile-info {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .demo-customer .products-info {
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 Test Customer Dashboard Flow</h1>
+        
+        <div class="test-section">
+            <h3>🔄 Customer Dashboard Flow</h3>
+            <p>When a customer logs in, they get their own personalized dashboard:</p>
+            
+            <div class="flow-diagram">
+                <div class="flow-step">Customer Login</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Load Customer Data</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Load Admin Products</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Personalized Dashboard</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 Key Features</h3>
+            <div class="demo-customer">
+                <h4>👤 Personalized Profile</h4>
+                <div class="profile-info">
+                    <strong>Customer Name:</strong> Shows the logged-in customer's name<br>
+                    <strong>Profile Data:</strong> Customer's email, phone, address<br>
+                    <strong>Individual Cart:</strong> Customer's own shopping cart<br>
+                    <strong>Order History:</strong> Customer's personal orders
+                </div>
+            </div>
+            
+            <div class="demo-customer">
+                <h4>🛍️ Shared Product Catalog</h4>
+                <div class="products-info">
+                    <strong>Product Source:</strong> Admin's product database<br>
+                    <strong>Same Products:</strong> All customers see identical products<br>
+                    <strong>Same Prices:</strong> Consistent pricing for everyone<br>
+                    <strong>Same Categories:</strong> Shared product categories
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>💻 Technical Implementation</h3>
+            <p>The dashboard loads two types of data:</p>
+            
+            <div class="code-block">
+// 1. Load customer's personal data
+function loadCustomerFromStorage() {
+    const saved = localStorage.getItem('morebites_customer');
+    if (saved) {
+        currentCustomer = JSON.parse(saved);
+        updateProfileDisplay(); // Shows customer's name
+    }
+}
+
+// 2. Load shared products from admin
+function loadProductsFromAPI() {
+    fetch('/new_morebites/Api/master_files/list_products.php')
+        .then(response => response.json())
+        .then(data => {
+            products = data.data; // Same products for all customers
+            displayProducts(products);
+        });
+}
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Test Scenarios</h3>
+            
+            <div class="demo-customer">
+                <h4>Scenario 1: John Doe Logs In</h4>
+                <div class="profile-info">
+                    <strong>Profile Name:</strong> "John Doe"<br>
+                    <strong>Email:</strong> john@example.com<br>
+                    <strong>Products:</strong> Same as all customers (admin's catalog)
+                </div>
+            </div>
+            
+            <div class="demo-customer">
+                <h4>Scenario 2: Jane Smith Logs In</h4>
+                <div class="profile-info">
+                    <strong>Profile Name:</strong> "Jane Smith"<br>
+                    <strong>Email:</strong> jane@example.com<br>
+                    <strong>Products:</strong> Same as John's (admin's catalog)
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <ol>
+                <li><strong>Create Test Accounts:</strong>
+                    <ul>
+                        <li>Create account for "John Doe" with email "john@test.com"</li>
+                        <li>Create account for "Jane Smith" with email "jane@test.com"</li>
+                    </ul>
+                </li>
+                <li><strong>Test John's Dashboard:</strong>
+                    <ul>
+                        <li>Login as John Doe</li>
+                        <li>Verify profile shows "John Doe"</li>
+                        <li>Note the products displayed</li>
+                        <li>Add some items to cart</li>
+                    </ul>
+                </li>
+                <li><strong>Test Jane's Dashboard:</strong>
+                    <ul>
+                        <li>Logout and login as Jane Smith</li>
+                        <li>Verify profile shows "Jane Smith"</li>
+                        <li>Verify same products as John</li>
+                        <li>Verify empty cart (different from John's)</li>
+                    </ul>
+                </li>
+                <li><strong>Verify Personalization:</strong>
+                    <ul>
+                        <li>Each customer sees their own name</li>
+                        <li>Each customer has their own cart</li>
+                        <li>All customers see same products</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Test</h3>
+            <p>Test the customer dashboard flow:</p>
+            <button class="test-button secondary" onclick="openLoginPage()">Open Login Page</button>
+            <button class="test-button secondary" onclick="openDashboard()">Open Customer Dashboard</button>
+            <button class="test-button secondary" onclick="simulateCustomerFlow()">Simulate Customer Flow</button>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Expected Results</h3>
+            <div class="status success">
+                <strong>✅ Personalized Profile:</strong> Each customer sees their own name and information
+            </div>
+            <div class="status success">
+                <strong>✅ Shared Products:</strong> All customers see the same product catalog from admin
+            </div>
+            <div class="status success">
+                <strong>✅ Individual Carts:</strong> Each customer has their own shopping cart
+            </div>
+            <div class="status success">
+                <strong>✅ Consistent Experience:</strong> Same products, personalized profile
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLoginPage() {
+            window.open('Html/login_signup/login.html', '_blank');
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">ℹ️ Login page opened. Create test accounts and login to test the dashboard flow.</div>';
+        }
+        
+        function openDashboard() {
+            window.open('Html/Customer/dashboard.html', '_blank');
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">ℹ️ Customer dashboard opened. Check if profile shows customer name and products load.</div>';
+        }
+        
+        function simulateCustomerFlow() {
+            alert('Customer Dashboard Flow Simulation:\n\n' +
+                  '1. Customer logs in with their credentials\n' +
+                  '2. Dashboard loads customer\'s personal data\n' +
+                  '3. Dashboard loads admin\'s product catalog\n' +
+                  '4. Customer sees their name in profile\n' +
+                  '5. Customer sees same products as all customers\n' +
+                  '6. Customer has their own shopping cart\n\n' +
+                  'Result: Personalized profile + Shared products');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Customer Dashboard Flow test page loaded');
+        });
+    </script>
+</body>
+</html>

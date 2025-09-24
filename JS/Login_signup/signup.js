@@ -45,19 +45,56 @@ function togglePassword(inputId, iconId) {
     }
 }
 
-// Form validation
-function validateSignupForm(formData) {
+// Comprehensive form validation
+async function validateSignupForm(formData) {
     const fullName = formData.get('fullName').trim();
     const email = formData.get('email').trim();
     const password = formData.get('password');
     const confirmPassword = formData.get('confirmPassword');
+    const phone = formData.get('phone') ? formData.get('phone').trim() : '';
+    const address = formData.get('address') ? formData.get('address').trim() : '';
     const terms = formData.get('terms');
 
     hideError();
     hideSuccess();
 
+    // 1. Required field validation
+    if (!fullName || !email || !password) {
+        showError('Full name, email, and password are required.');
+        return false;
+    }
+
+    // 2. Full name validation
     if (fullName.length < 2) {
         showError('Full name must be at least 2 characters long.');
+        return false;
+    }
+    
+    if (fullName.length > 100) {
+        showError('Full name cannot exceed 100 characters.');
+        return false;
+    }
+    
+    // Check for valid name characters
+    if (!/^[a-zA-Z\s\-\'\.]+$/.test(fullName)) {
+        showError('Full name can only contain letters, spaces, hyphens, apostrophes, and periods.');
+        return false;
+    }
+    
+    // Check for consecutive spaces or invalid patterns
+    if (/\s{2,}/.test(fullName) || /^[\s\-\.\']+$/.test(fullName)) {
+        showError('Full name contains invalid characters or patterns.');
+        return false;
+    }
+
+    // 3. Email validation
+    if (email.length === 0) {
+        showError('Email cannot be empty.');
+        return false;
+    }
+    
+    if (email.length > 255) {
+        showError('Email address is too long.');
         return false;
     }
 
@@ -67,8 +104,42 @@ function validateSignupForm(formData) {
         return false;
     }
 
+    // Additional email format checks
+    if (/[<>"']/.test(email)) {
+        showError('Email contains invalid characters.');
+        return false;
+    }
+
+    // Check if email already exists
+    try {
+        const response = await fetch(`../../Api/login_signup/check_email.php?email=${encodeURIComponent(email)}`);
+        const data = await response.json();
+        
+        if (data.success && data.exists) {
+            showError(data.message);
+            return false;
+        }
+    } catch (error) {
+        console.error('Email validation error:', error);
+        showError('Error validating email. Please try again.');
+        return false;
+    }
+
+    // 4. Password validation
     if (!validatePassword(password)) {
         showError('Password does not meet the requirements.');
+        return false;
+    }
+    
+    if (password.length > 128) {
+        showError('Password is too long.');
+        return false;
+    }
+    
+    // Check for common weak passwords
+    const weakPasswords = ['password', '12345678', 'qwerty123', 'abc12345', 'password123'];
+    if (weakPasswords.includes(password.toLowerCase())) {
+        showError('Password is too common. Please choose a stronger password.');
         return false;
     }
 
@@ -77,9 +148,46 @@ function validateSignupForm(formData) {
         return false;
     }
 
+    // 5. Phone validation (if provided)
+    if (phone && phone.length > 0) {
+        if (phone.length < 7 || phone.length > 20) {
+            showError('Phone number must be between 7 and 20 characters.');
+            return false;
+        }
+        
+        if (!/^[\d\s\-\+\(\)]+$/.test(phone)) {
+            showError('Phone number contains invalid characters.');
+            return false;
+        }
+    }
+
+    // 6. Address validation (if provided)
+    if (address && address.length > 0) {
+        if (address.length > 500) {
+            showError('Address is too long.');
+            return false;
+        }
+        
+        if (/<script|javascript:|on\w+\s*=/i.test(address)) {
+            showError('Address contains invalid content.');
+            return false;
+        }
+    }
+
+    // 7. Terms validation
     if (!terms) {
         showError('You must agree to the Terms of Service and Privacy Policy.');
         return false;
+    }
+
+    // 8. Security checks
+    const suspiciousPatterns = ['union', 'select', 'insert', 'update', 'delete', 'drop', 'create', 'alter'];
+    const allInput = (fullName + ' ' + email + ' ' + password).toLowerCase();
+    for (const pattern of suspiciousPatterns) {
+        if (allInput.includes(pattern)) {
+            showError('Invalid characters detected in input.');
+            return false;
+        }
     }
 
     return true;
@@ -112,14 +220,14 @@ function hideSuccess() {
 }
 
 // Main signup handler
-function handleSignup(event) {
+async function handleSignup(event) {
     event.preventDefault();
     
     const btn = document.getElementById('signupBtn');
     const form = event.target;
     const formData = new FormData(form);
     
-    if (!validateSignupForm(formData)) {
+    if (!(await validateSignupForm(formData))) {
         return;
     }
     
@@ -157,7 +265,7 @@ function handleSignup(event) {
     btn.disabled = false;
     
     if (result.success) {
-        showSuccess(result.message);
+        showSuccess(result.message + ' You can now sign in with your credentials.');
         form.reset();
 
         // Reset password requirements visual state
@@ -166,12 +274,26 @@ function handleSignup(event) {
         updatePasswordRequirement('lowercase', false);
         updatePasswordRequirement('number', false);
 
-        // Redirect to login after successful signup
+        // Hide email validation message
+        hideEmailValidation();
+
+        // Show a link to login page instead of automatic redirect
         setTimeout(() => {
-            window.location.href = '../../login.html?message=account_created';
-        }, 800);
+            const successDiv = document.getElementById('successMessage');
+            if (successDiv) {
+                successDiv.innerHTML = `
+                    ${result.message} You can now sign in with your credentials.<br>
+                    <a href="../../login.html" style="color: #007bff; text-decoration: underline; margin-top: 10px; display: inline-block;">
+                        Click here to sign in
+                    </a>
+                `;
+            }
+        }, 1000);
     } else {
         showError(result.message || "Signup failed. Please try again.");
+        
+        // Clear any success states and keep user on signup page
+        hideEmailValidation();
     }
 })
 
@@ -181,18 +303,106 @@ function handleSignup(event) {
         btn.textContent = 'Create Account';
         btn.disabled = false;
         showError("Something went wrong. Please check your connection and try again.");
+        
+        // Clear any validation states and keep user on signup page
+        hideEmailValidation();
     });
 }
 
-// Auto-login after signup
+// Auto-login after signup (currently disabled)
 function autoLoginAfterSignup(userData) {
-    // Disabled automatic login; redirect is handled in handleSignup success
+    // Auto-login is disabled; users stay on signup page with success message and login link
+}
+
+// Real-time email validation
+let emailValidationTimeout;
+function validateEmailRealTime(email) {
+    clearTimeout(emailValidationTimeout);
+    
+    if (!email || email.length < 5) {
+        hideEmailValidation();
+        return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showEmailValidation('Invalid email format', 'error');
+        return;
+    }
+    
+    // Show loading state
+    showEmailValidation('Checking email availability...', 'loading');
+    
+    emailValidationTimeout = setTimeout(async () => {
+        try {
+            const response = await fetch(`../../Api/login_signup/check_email.php?email=${encodeURIComponent(email)}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                if (data.exists) {
+                    showEmailValidation(data.message, 'error');
+                } else {
+                    showEmailValidation(data.message, 'success');
+                }
+            } else {
+                showEmailValidation('Error checking email', 'error');
+            }
+        } catch (error) {
+            console.error('Email validation error:', error);
+            showEmailValidation('Error checking email', 'error');
+        }
+    }, 500); // Debounce for 500ms
+}
+
+function showEmailValidation(message, type) {
+    let validationDiv = document.getElementById('emailValidation');
+    if (!validationDiv) {
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+            validationDiv = document.createElement('div');
+            validationDiv.id = 'emailValidation';
+            validationDiv.style.cssText = 'font-size: 0.875rem; margin-top: 0.25rem; padding: 0.25rem 0.5rem; border-radius: 0.25rem;';
+            emailInput.parentNode.appendChild(validationDiv);
+        }
+    }
+    
+    if (validationDiv) {
+        validationDiv.textContent = message;
+        validationDiv.style.display = 'block';
+        
+        // Remove existing classes
+        validationDiv.classList.remove('text-success', 'text-danger', 'text-warning');
+        
+        // Add appropriate class based on type
+        switch (type) {
+            case 'success':
+                validationDiv.classList.add('text-success');
+                validationDiv.style.color = '#28a745';
+                break;
+            case 'error':
+                validationDiv.classList.add('text-danger');
+                validationDiv.style.color = '#dc3545';
+                break;
+            case 'loading':
+                validationDiv.classList.add('text-warning');
+                validationDiv.style.color = '#ffc107';
+                break;
+        }
+    }
+}
+
+function hideEmailValidation() {
+    const validationDiv = document.getElementById('emailValidation');
+    if (validationDiv) {
+        validationDiv.style.display = 'none';
+    }
 }
 
 // Real-time password validation
 document.addEventListener('DOMContentLoaded', function() {
     const passwordInput = document.getElementById('password');
     const confirmPasswordInput = document.getElementById('confirmPassword');
+    const emailInput = document.getElementById('email');
     
     if (passwordInput) {
         passwordInput.addEventListener('input', function() {
@@ -205,6 +415,18 @@ document.addEventListener('DOMContentLoaded', function() {
             const password = passwordInput.value;
             const confirmPassword = this.value;
             this.style.borderColor = (confirmPassword && password !== confirmPassword) ? '#e74c3c' : '#e9ecef';
+        });
+    }
+    
+    if (emailInput) {
+        emailInput.addEventListener('input', function() {
+            validateEmailRealTime(this.value.trim());
+        });
+        
+        emailInput.addEventListener('blur', function() {
+            if (this.value.trim()) {
+                validateEmailRealTime(this.value.trim());
+            }
         });
     }
 

@@ -21,6 +21,8 @@
                     if (user.roleID !== 1) {
                         if (user.roleID === 2) {
                             window.location.href = '/new_morebites/Html/Customer/dashboard.html';
+                        } else if (user.roleID === 3) {
+                            window.location.href = '/new_morebites/Html/Rider/dashboard.html';
                         } else {
                             window.location.href = '/new_morebites/login.html';
                         }
@@ -323,12 +325,12 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        
                                         <th>Customer</th>
                                         <th>Address</th>
                                         <th>Rider</th>
                                         <th>Status</th>
                                         <th>Contact</th>
+                                        <th>Amount</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -472,10 +474,14 @@
                     <div class="card-body">
                         <div class="orders-controls">
                             <div class="search-box">
-                                <input type="text" placeholder="Search customers...">
+                                <input type="text" id="customerSearchInput" placeholder="Search customers..." oninput="searchCustomers()">
                                 <i class="fas fa-search"></i>
                             </div>
-                            <button class="btn btn-primary">
+                            <button class="btn btn-secondary" onclick="refreshCustomers()" title="Refresh Customer Data">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                            <button class="btn btn-primary" onclick="exportCustomers()" title="Export Customer Data">
                                 <i class="fas fa-download"></i>
                                 Export
                             </button>
@@ -485,12 +491,13 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Customer ID</th>
                                         <th>Name</th>
                                         <th>Phone</th>
                                         <th>Email</th>
                                         <th>Address</th>
+                                        <th>Customer Type</th>
                                         <th>Total Orders</th>
+                                        <th>Total Spent</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -522,7 +529,6 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Rider ID</th>
                                         <th>Name</th>
                                         <th>Contact</th>
                                         <th>Email</th>
@@ -569,8 +575,6 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Payment ID</th>
-                                        
                                         <th>Customer</th>
                                         <th>Method</th>
                                         <th>Amount</th>
@@ -824,7 +828,6 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Category ID</th>
                                 <th>Category Name</th>
                                 <th>Actions</th>
                             </tr>
@@ -1021,6 +1024,12 @@
                     loadAvailableRiders();
                 }
                 
+                // If showing customers section, load customer data
+                if (sectionId === 'customers') {
+                    console.log('Customers section activated, loading customer data...');
+                    fetchCustomers();
+                }
+                
                 // If showing products section, also fetch categories
                 if (sectionId === 'products') {
                     fetchCategories();
@@ -1132,9 +1141,15 @@
         }
 
         function sendToKitchen(orderId = null) {
+            console.log('sendToKitchen called with orderId:', orderId);
+            console.log('currentOrderId:', currentOrderId);
+            
             const orderIdToUse = orderId || currentOrderId;
+            console.log('orderIdToUse:', orderIdToUse);
+            
             if (!orderIdToUse) {
                 alert('No order selected');
+                console.error('No order ID available');
                 return;
             }
             
@@ -1185,7 +1200,7 @@
             // Here you would show real tracking information
         }
 
-        async function assignRiderToDelivery(deliveryId) {
+        async function assignRiderToDelivery(orderId) {
             // Load available riders first
             await loadAvailableRiders();
             
@@ -1200,13 +1215,13 @@
             ).join('\n');
             
             // Open modal-based picker instead of prompt
-            openRiderSelectionModal(deliveryId);
+            openRiderSelectionModal(orderId);
         }
 
         // Rider Selection Modal handlers
-        let riderModalDeliveryId = null;
-        async function openRiderSelectionModal(deliveryId) {
-            riderModalDeliveryId = deliveryId;
+        let riderModalOrderId = null;
+        async function openRiderSelectionModal(orderId) {
+            riderModalOrderId = orderId;
             const modal = document.getElementById('riderSelectionModal');
             const list = document.getElementById('riderSelectionList');
             if (!modal || !list) { console.error('Rider selection modal elements missing'); return; }
@@ -1242,22 +1257,25 @@
         }
 
         function chooseRiderForDelivery(riderId) {
-            if (!riderModalDeliveryId) return;
-            assignDeliveryToRider(riderModalDeliveryId, riderId);
+            if (!riderModalOrderId) return;
+            assignDeliveryToRider(riderModalOrderId, riderId);
             closeRiderSelectionModal();
         }
 
-        async function assignDeliveryToRider(deliveryId, riderId) {
+        async function assignDeliveryToRider(orderId, riderId) {
             try {
+                console.log('Assigning rider to order:', { orderId, riderId });
+                
                 const response = await fetch('/new_morebites/Api/Delivery/assign_rider.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        delivery_id: deliveryId,
-                        rider_id: riderId,
-                        notes: `Rider assigned on ${new Date().toLocaleString()}`
+                        orderID: orderId,
+                        riderID: riderId,
+                        status: 'Out for Delivery',
+                        assignedTime: new Date().toISOString().slice(0, 19).replace('T', ' ')
                     })
                 });
                 
@@ -1299,6 +1317,7 @@
 
         // ===== Admin: Customer & Rider Management (Front-end) =====
         let adminCustomers = [];
+        let filteredCustomers = [];
         let adminRiders = [];
         
         // ===== Product Management Variables =====
@@ -1316,9 +1335,15 @@
                 const data = await res.json();
                 if (data.success) {
                     adminCustomers = data.data || [];
+                    filteredCustomers = [...adminCustomers];
                     renderCustomers();
+                } else {
+                    console.error('Failed to fetch customers:', data.message);
                 }
-            } catch(e){ console.error('Fetch customers failed', e); }
+            } catch(e){ 
+                console.error('Fetch customers failed', e);
+                showNotification('Failed to load customers', 'error');
+            }
         }
 
         async function fetchRiders(){
@@ -1335,23 +1360,115 @@
         function renderCustomers() {
             const tbody = document.getElementById('customers-table-body-admin');
             if (!tbody) return;
-            tbody.innerHTML = adminCustomers.map((c, idx) => `
+            
+            if (!filteredCustomers || filteredCustomers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">No customers found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filteredCustomers.map((c, idx) => {
+                const customerTypeBadge = c.customerType === 'Registered User' 
+                    ? '<span class="badge badge-success">Registered User</span>' 
+                    : '<span class="badge badge-warning">Guest Customer</span>';
+                
+                return `
                 <tr>
-                    <td>#${c.id}</td>
                     <td>${c.name}</td>
                     <td>${c.phone || '-'}</td>
                     <td>${c.email || '-'}</td>
                     <td>${c.address || '-'}</td>
-                    <td>${c.totalOrders ?? 0}</td>
+                    <td>${customerTypeBadge}</td>
+                    <td><span class="badge badge-primary">${c.totalOrders || 0}</span></td>
+                    <td><span class="badge badge-success">₱${(c.totalSpent || 0).toFixed(2)}</span></td>
                     <td>
                         <div class="action-buttons">
-                            <button class="btn btn-primary btn-sm" onclick="viewCustomer('${c.id}')"><i class="fas fa-eye"></i></button>
-                            <button class="btn btn-warning btn-sm" onclick="openEditCustomerModal('${c.id}')"><i class="fas fa-edit"></i></button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-primary btn-sm" onclick="viewCustomer('${c.id}')" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-warning btn-sm" onclick="openEditCustomerModal('${c.id}')" title="Edit Customer">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.customerID})" title="Delete Customer">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>
-            `).join('');
+                `;
+            }).join('');
+        }
+
+        // Customer search functionality
+        function searchCustomers() {
+            const searchTerm = document.getElementById('customerSearchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredCustomers = [...adminCustomers];
+            } else {
+                filteredCustomers = adminCustomers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    (customer.email && customer.email.toLowerCase().includes(searchTerm)) ||
+                    (customer.phone && customer.phone.includes(searchTerm)) ||
+                    (customer.address && customer.address.toLowerCase().includes(searchTerm)) ||
+                    customer.id.toLowerCase().includes(searchTerm) ||
+                    (customer.customerType && customer.customerType.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            renderCustomers();
+        }
+
+        // Refresh customer data
+        async function refreshCustomers() {
+            const refreshBtn = document.querySelector('button[onclick="refreshCustomers()"]');
+            const originalText = refreshBtn.innerHTML;
+            
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            refreshBtn.disabled = true;
+            
+            try {
+                await fetchCustomers();
+                showNotification('Customer data refreshed successfully', 'success');
+            } catch (error) {
+                showNotification('Failed to refresh customer data', 'error');
+            } finally {
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Export customer data
+        function exportCustomers() {
+            if (!filteredCustomers || filteredCustomers.length === 0) {
+                showNotification('No customer data to export', 'warning');
+                return;
+            }
+            
+            const csvContent = [
+                ['Customer ID', 'Name', 'Phone', 'Email', 'Address', 'Total Orders', 'Total Spent', 'Created At'],
+                ...filteredCustomers.map(customer => [
+                    customer.id,
+                    customer.name,
+                    customer.phone || '',
+                    customer.email || '',
+                    customer.address || '',
+                    customer.totalOrders || 0,
+                    customer.totalSpent || 0,
+                    customer.createdAt || ''
+                ])
+            ].map(row => row.map(field => `"${field}"`).join(',')).join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `customers_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Customer data exported successfully', 'success');
         }
 
         function renderRiders() {
@@ -1359,7 +1476,6 @@
             if (!tbody) return;
             tbody.innerHTML = adminRiders.map(r => `
                 <tr>
-                    <td>#${r.id}</td>
                     <td>${r.name}</td>
                     <td>${r.contact || '-'}</td>
                     <td>${r.email || '-'}</td>
@@ -1387,15 +1503,44 @@
                 ['Phone', c.phone || '-'],
                 ['Email', c.email || '-'],
                 ['Address', c.address || '-'],
-                ['Total Orders', c.totalOrders ?? 0]
+                ['Customer Type', c.customerType || 'Unknown'],
+                ['User ID', c.userID || 'N/A (Guest Customer)'],
+                ['Total Orders', c.totalOrders ?? 0],
+                ['Total Spent', '₱' + (c.totalSpent || 0).toFixed(2)],
+                ['Created At', c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-']
             ]);
         }
-        function deleteCustomer(id){
-            if (!confirm('Delete this customer?')) return;
-            const idx = adminCustomers.findIndex(x => x.id === id);
-            if (idx > -1) {
-                adminCustomers.splice(idx,1);
-                renderCustomers();
+        async function deleteCustomer(customerID){
+            if (!confirm('Are you sure you want to delete this customer? This action cannot be undone and will remove both the customer profile and user account.')) return;
+            
+            try {
+                const response = await fetch('../../Api/master_files/delete_customer.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ customerID: customerID })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Remove from local array
+                    const idx = adminCustomers.findIndex(x => x.customerID === customerID);
+                    if (idx > -1) {
+                        adminCustomers.splice(idx, 1);
+                        renderCustomers();
+                    }
+                    
+                    // Show success message
+                    alert('Customer deleted successfully');
+                } else {
+                    alert(result.message || 'Failed to delete customer');
+                }
+            } catch (error) {
+                console.error('Delete customer error:', error);
+                alert('Error deleting customer. Please try again.');
             }
         }
 
@@ -1715,7 +1860,6 @@
             if (managementTableBody) {
                 managementTableBody.innerHTML = categories.map(c => `
                     <tr>
-                        <td>${c.CategoryID}</td>
                         <td>${c.CategoryName}</td>
                         <td>
                             <div class="action-buttons">
@@ -2521,6 +2665,44 @@
         }
 
         // Orders Management Functions
+        async function clearAllOrders() {
+            if (!confirm('Are you sure you want to clear ALL orders? This action cannot be undone and will delete all order data including kitchen, delivery, and payment records.')) {
+                return;
+            }
+            
+            if (!confirm('This is your final warning. ALL order data will be permanently deleted. Are you absolutely sure?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('../../Api/master_files/clear_orders.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ confirmed: true })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Orders cleared successfully!\n\n' + result.message);
+                    // Reload orders to show empty state
+                    loadOrders();
+                    // Also reload other sections that might show order data
+                    if (typeof loadKitchenOrders === 'function') loadKitchenOrders();
+                    if (typeof loadDeliveryOrders === 'function') loadDeliveryOrders();
+                    if (typeof loadRecentOrders === 'function') loadRecentOrders();
+                } else {
+                    alert('Failed to clear orders: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Clear orders error:', error);
+                alert('Error clearing orders: ' + error.message);
+            }
+        }
+
         async function loadOrders() {
             try {
                 console.log('Loading all orders...');
@@ -2885,16 +3067,42 @@
 
         async function loadDeliveryOrders() {
             try {
-                const response = await fetch('/new_morebites/Api/Delivery/list_delivery_orders.php');
-                const data = await response.json();
+                // Load both ready orders and accepted orders
+                const [readyResponse, assignedResponse] = await Promise.all([
+                    fetch('/new_morebites/Api/Delivery/get_ready_orders.php?status=ready'),
+                    fetch('/new_morebites/Api/Delivery/get_ready_orders.php?status=assigned')
+                ]);
                 
-                if (data.success && data.data && data.data.length > 0) {
-                    deliveryOrders = data.data;
-                    updateDeliveryTable(data.data);
+                const readyData = await readyResponse.json();
+                const assignedData = await assignedResponse.json();
+                
+                console.log('Ready orders response:', readyData);
+                console.log('Assigned orders response:', assignedData);
+                
+                let allOrders = [];
+                
+                // Combine ready and assigned orders
+                if (readyData.success && readyData.data) {
+                    allOrders = allOrders.concat(readyData.data);
+                }
+                
+                if (assignedData.success && assignedData.data) {
+                    allOrders = allOrders.concat(assignedData.data);
+                }
+                
+                if (allOrders.length > 0) {
+                    deliveryOrders = allOrders;
+                    updateDeliveryTable(allOrders);
+                    console.log('Delivery orders loaded:', {
+                        ready: readyData.data ? readyData.data.length : 0,
+                        assigned: assignedData.data ? assignedData.data.length : 0,
+                        total: allOrders.length
+                    });
                 } else {
-                    // No delivery orders in database, show empty state
+                    // No orders, show empty state
                     deliveryOrders = [];
                     updateDeliveryTable([]);
+                    console.log('No delivery orders found');
                 }
             } catch (error) {
                 console.error('Error loading delivery orders:', error);
@@ -2978,50 +3186,104 @@
                 return;
             }
 
-            tbody.innerHTML = orders.map(order => `
+            tbody.innerHTML = orders.map(order => {
+                // Debug: Log order data
+                console.log('Processing order for table:', order);
+                
+                // Determine the display status and styling
+                let displayStatus = order.StatusName || 'Pending';
+                let statusClass = 'status-pending';
+                let assignmentStatus = '';
+                
+                if (order.AssignmentStatus) {
+                    assignmentStatus = ` (${order.AssignmentStatus})`;
+                    if (order.AssignmentStatus === 'accepted') {
+                        displayStatus = 'Accepted by Rider';
+                        statusClass = 'status-ready';
+                    } else if (order.AssignmentStatus === 'assigned') {
+                        displayStatus = 'Assigned';
+                        statusClass = 'status-pending';
+                    } else if (order.AssignmentStatus === 'picked_up') {
+                        displayStatus = 'Picked Up';
+                        statusClass = 'status-ready';
+                    } else if (order.AssignmentStatus === 'delivered') {
+                        displayStatus = 'Delivered';
+                        statusClass = 'status-completed';
+                    }
+                } else if (order.StatusID === 3) {
+                    displayStatus = 'Ready for Assignment';
+                    statusClass = 'status-pending';
+                } else if (order.StatusID === 4) {
+                    displayStatus = 'Out for Delivery';
+                    statusClass = 'status-ready';
+                }
+
+                return `
                 <tr>
-                    
                     <td>${order.CustomerName || 'N/A'}</td>
                     <td>${order.CustomerAddress || 'N/A'}</td>
                     <td>${order.RiderName || 'Unassigned'}</td>
-                    <td><span class="status-badge status-${order.StatusName ? order.StatusName.toLowerCase().replace(/\s+/g, '-') : 'pending'}">${order.StatusName || 'Pending'}</span></td>
+                    <td><span class="status-badge ${statusClass}">${displayStatus}${assignmentStatus}</span></td>
                     <td>${order.CustomerPhone || 'N/A'}</td>
+                    <td>₱${order.TotalAmount ? order.TotalAmount.toFixed(2) : '0.00'}</td>
                     <td>
                         <div class="action-buttons">
                             <button class="btn btn-primary btn-sm" onclick="viewOrder(${order.OrderID})" title="View Details">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            ${!order.RiderID ? `
-                                <button class="btn btn-success btn-sm" onclick="assignRiderToDelivery(${order.DeliveryID || order.OrderID})" title="Assign Rider">
+                            ${!order.RiderID && order.StatusID === 3 ? `
+                                <button class="btn btn-success btn-sm" onclick="assignRiderToDelivery(${order.OrderID})" title="Assign Rider">
                                     <i class="fas fa-motorcycle"></i> Assign
                                 </button>
                             ` : ''}
-                            ${order.StatusID === 4 ? `
-                                <button class="btn btn-warning btn-sm" onclick="updateDeliveryStatus(${order.DeliveryID || order.OrderID}, 5)" title="Mark Delivered">
+                            ${order.AssignmentStatus === 'accepted' || order.AssignmentStatus === 'picked_up' ? `
+                                <button class="btn btn-warning btn-sm" onclick="updateDeliveryStatus(${order.OrderID}, 5)" title="Mark Delivered">
                                     <i class="fas fa-check"></i> Delivered
+                                </button>
+                            ` : ''}
+                            ${order.AssignedTime ? `
+                                <button class="btn btn-info btn-sm" onclick="viewAssignmentDetails(${order.OrderID})" title="Assignment Details">
+                                    <i class="fas fa-info-circle"></i>
                                 </button>
                             ` : ''}
                         </div>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // Enhanced Order Functions
         async function sendToKitchenAPI(orderId) {
             try {
+                console.log('sendToKitchenAPI called with orderId:', orderId);
+                
+                // Validate orderId
+                if (!orderId) {
+                    alert('Error: No order ID provided');
+                    console.error('Missing orderId parameter');
+                    return;
+                }
+                
+                const requestData = {
+                    order_id: orderId,
+                    status_id: 2
+                };
+                
+                console.log('Sending request data:', requestData);
+                
                 const response = await fetch('/new_morebites/Api/Orders/update_order_status.php', {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({
-                        order_id: orderId,
-                        status_id: 2
-                    })
+                    body: JSON.stringify(requestData)
                 });
                 
+                console.log('API response status:', response.status);
                 const data = await response.json();
+                console.log('API response data:', data);
+                
                 if (data.success) {
                     alert('Order sent to kitchen successfully!');
                     loadOrders();
@@ -3032,27 +3294,41 @@
                 }
             } catch (error) {
                 console.error('Error sending to kitchen:', error);
-                alert('Error sending order to kitchen');
+                alert('Error sending order to kitchen: ' + error.message);
             }
         }
 
-        async function updateDeliveryStatus(deliveryId, statusId) {
+        async function updateDeliveryStatus(orderId, statusId) {
             try {
-                const response = await fetch('/new_morebites/Api/Delivery/update_delivery_status.php', {
+                console.log('updateDeliveryStatus called with:', { orderId, statusId });
+                
+                // Validate parameters
+                if (!orderId || !statusId) {
+                    alert('Error: Missing order ID or status ID');
+                    console.error('Missing parameters:', { orderId, statusId });
+                    return;
+                }
+                
+                // Update order status to delivered
+                const response = await fetch('/new_morebites/Api/Orders/update_order_status.php', {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        delivery_id: deliveryId,
-                        status_id: statusId,
-                        notes: `Status updated to ${statusId === 5 ? 'Delivered' : 'Out for Delivery'} on ${new Date().toLocaleString()}`
+                        order_id: orderId,
+                        status_id: statusId
                     })
                 });
                 
+                console.log('API response status:', response.status);
                 const data = await response.json();
+                console.log('API response data:', data);
+                
                 if (data.success) {
-                    alert('Delivery status updated successfully!');
+                    // Also update the delivery assignment status
+                    await updateDeliveryAssignmentStatus(orderId, 'delivered');
+                    alert('Order marked as delivered successfully!');
                     loadDeliveryOrders();
                     loadDashboardStats();
                 } else {
@@ -3060,8 +3336,65 @@
                 }
             } catch (error) {
                 console.error('Error updating delivery status:', error);
-                alert('Error updating delivery status');
+                alert('Error updating delivery status: ' + error.message);
             }
+        }
+
+        async function updateDeliveryAssignmentStatus(orderId, status) {
+            try {
+                const response = await fetch('/new_morebites/Api/Delivery/update_assignment_status.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        order_id: orderId,
+                        status: status,
+                        completed_time: status === 'delivered' ? new Date().toISOString().slice(0, 19).replace('T', ' ') : null
+                    })
+                });
+                
+                const data = await response.json();
+                if (!data.success) {
+                    console.error('Error updating assignment status:', data.message);
+                }
+            } catch (error) {
+                console.error('Error updating assignment status:', error);
+            }
+        }
+
+        function viewAssignmentDetails(orderId) {
+            const order = deliveryOrders.find(o => o.OrderID === orderId);
+            if (!order) {
+                alert('Order not found');
+                return;
+            }
+
+            let details = `Order #${order.OrderID} Assignment Details:\n\n`;
+            details += `Customer: ${order.CustomerName}\n`;
+            details += `Address: ${order.CustomerAddress}\n`;
+            details += `Phone: ${order.CustomerPhone}\n`;
+            details += `Amount: ₱${order.TotalAmount ? order.TotalAmount.toFixed(2) : '0.00'}\n\n`;
+            
+            if (order.RiderName) {
+                details += `Rider: ${order.RiderName}\n`;
+                details += `Rider Phone: ${order.RiderPhone || 'N/A'}\n`;
+            } else {
+                details += `Rider: Unassigned\n`;
+            }
+            
+            details += `Status: ${order.StatusName}\n`;
+            if (order.AssignmentStatus) {
+                details += `Assignment Status: ${order.AssignmentStatus}\n`;
+            }
+            if (order.AssignedTime) {
+                details += `Assigned Time: ${new Date(order.AssignedTime).toLocaleString()}\n`;
+            }
+            if (order.CompletedTime) {
+                details += `Completed Time: ${new Date(order.CompletedTime).toLocaleString()}\n`;
+            }
+
+            alert(details);
         }
 
         async function assignToRiderAPI(orderId, riderName) {
@@ -3160,7 +3493,7 @@
             }
         }
 
-        async function updateDeliveryStatus(deliveryId, statusId) {
+        async function updateDeliveryAssignmentStatus(deliveryId, statusId) {
             try {
                 const response = await fetch('/new_morebites/Api/Delivery/update_delivery_status.php', {
                     method: 'PUT',
@@ -3186,6 +3519,32 @@
                 alert('Error updating delivery status');
             }
         }
+
+        // Admin console commands - accessible via browser console
+        window.adminCommands = {
+            clearOrders: clearAllOrders,
+            clearCustomers: () => {
+                if (confirm('Open customer clearing interface?')) {
+                    window.open('../../clear_customers.html', '_blank');
+                }
+            }
+        };
+
+        // Log available admin commands
+        console.log('Admin Commands Available:');
+        console.log('- adminCommands.clearOrders() - Clear all orders');
+        console.log('- adminCommands.clearCustomers() - Open customer clearing interface');
+        console.log('- Keyboard shortcut: Ctrl+Shift+Delete - Clear all orders');
+
+        // Keyboard shortcut for clearing orders (Ctrl+Shift+Delete)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'Delete') {
+                e.preventDefault();
+                if (confirm('Clear all orders? (Ctrl+Shift+Delete)')) {
+                    clearAllOrders();
+                }
+            }
+        });
 
         // Enhanced Section Navigation - removed duplicate function
 
@@ -3463,5 +3822,8 @@
     .rider-name{font-weight:600; color:#2c3e50}
     .rider-meta{font-size:12px; color:#7f8c8d}
 </style>
-</html>
+
+<!-- Order Flow Management System -->
+<script src="../../order_flow_management.js"></script>
+</body>
 </html>

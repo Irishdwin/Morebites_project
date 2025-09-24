@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Profile Display</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .profile-wrapper {
+            position: relative;
+        }
+        .profile-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-name {
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="header">
+            <div>
+                <h1>MoreBites - Profile Display Test</h1>
+            </div>
+            <div class="header-actions">
+                <div class="profile-wrapper" id="profileWrapper">
+                    <button id="profileButton" class="profile-button">
+                        <i class="fas fa-user-circle" style="font-size: 1.6rem; color: #e74c3c;"></i>
+                        <span id="profileName" class="profile-name">Guest</span>
+                        <i class="fas fa-caret-down" style="color: #e74c3c;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Profile Display</h3>
+            <p>This page tests the profile display functionality. The profile name should update when you click the buttons below.</p>
+            
+            <button class="btn" onclick="testGuestUser()">Set as Guest</button>
+            <button class="btn" onclick="testJohnDoe()">Set as John Doe</button>
+            <button class="btn" onclick="testJaneSmith()">Set as Jane Smith</button>
+            <button class="btn" onclick="testLoadFromStorage()">Load from localStorage</button>
+            <button class="btn" onclick="clearStorage()">Clear localStorage</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Current State</h3>
+            <p><strong>Current Customer:</strong> <span id="currentState">None</span></p>
+            <p><strong>localStorage:</strong> <span id="storageState">Empty</span></p>
+        </div>
+    </div>
+
+    <script>
+        let currentCustomer = null;
+
+        // Update profile display function
+        function updateProfileDisplay() {
+            const profileNameElement = document.getElementById('profileName');
+            if (profileNameElement && currentCustomer) {
+                profileNameElement.textContent = currentCustomer.FullName || 'Customer';
+            } else if (profileNameElement) {
+                profileNameElement.textContent = 'Guest';
+            }
+            updateCurrentState();
+        }
+
+        // Update current state display
+        function updateCurrentState() {
+            const currentStateElement = document.getElementById('currentState');
+            const storageStateElement = document.getElementById('storageState');
+            
+            if (currentStateElement) {
+                currentStateElement.textContent = currentCustomer ? 
+                    `${currentCustomer.FullName} (ID: ${currentCustomer.CustomerID})` : 'None';
+            }
+            
+            if (storageStateElement) {
+                const stored = localStorage.getItem('morebites_customer');
+                storageStateElement.textContent = stored ? 'Has data' : 'Empty';
+            }
+        }
+
+        // Test functions
+        function testGuestUser() {
+            currentCustomer = null;
+            localStorage.removeItem('morebites_customer');
+            updateProfileDisplay();
+        }
+
+        function testJohnDoe() {
+            currentCustomer = {
+                CustomerID: 1,
+                FullName: 'John Doe',
+                Phone: '09123456789',
+                Email: 'john.doe@email.com',
+                Address: 'Brgy. Macasandig, CDO'
+            };
+            localStorage.setItem('morebites_customer', JSON.stringify(currentCustomer));
+            updateProfileDisplay();
+        }
+
+        function testJaneSmith() {
+            currentCustomer = {
+                CustomerID: 2,
+                FullName: 'Jane Smith',
+                Phone: '09987654321',
+                Email: 'jane.smith@email.com',
+                Address: 'Brgy. Macanhan, CDO'
+            };
+            localStorage.setItem('morebites_customer', JSON.stringify(currentCustomer));
+            updateProfileDisplay();
+        }
+
+        function testLoadFromStorage() {
+            const saved = localStorage.getItem('morebites_customer');
+            if (saved) {
+                currentCustomer = JSON.parse(saved);
+                updateProfileDisplay();
+            } else {
+                alert('No customer data in localStorage');
+            }
+        }
+
+        function clearStorage() {
+            localStorage.removeItem('morebites_customer');
+            currentCustomer = null;
+            updateProfileDisplay();
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load from localStorage if available
+            const saved = localStorage.getItem('morebites_customer');
+            if (saved) {
+                currentCustomer = JSON.parse(saved);
+            }
+            updateProfileDisplay();
+        });
+    </script>
+</body>
+</html>

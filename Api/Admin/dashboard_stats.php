@@ -60,8 +60,8 @@ try {
     $out_delivery_stmt->execute();
     $out_delivery = $out_delivery_stmt->fetch(PDO::FETCH_ASSOC)['count'];
     
-    // Total customers
-    $total_customers_sql = "SELECT COUNT(*) as count FROM customer";
+    // Total customers (only registered users, not guest customers)
+    $total_customers_sql = "SELECT COUNT(*) as count FROM customer c INNER JOIN users u ON c.UserID = u.UserID";
     $total_customers_stmt = $pdo->prepare($total_customers_sql);
     $total_customers_stmt->execute();
     $total_customers = $total_customers_stmt->fetch(PDO::FETCH_ASSOC)['count'];

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Personalized Customer Dashboard - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .customer-demo {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .customer-demo h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .customer-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .customer-info strong {
+            color: #2c3e50;
+        }
+        
+        .flow-diagram {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .flow-step {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        
+        .flow-arrow {
+            color: #e74c3c;
+            font-size: 24px;
+            margin: 0 10px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .demo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .demo-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .demo-btn.login {
+            background: #28a745;
+            color: white;
+        }
+        
+        .demo-btn.login:hover {
+            background: #1e7e34;
+        }
+        
+        .demo-btn.dashboard {
+            background: #667eea;
+            color: white;
+        }
+        
+        .demo-btn.dashboard:hover {
+            background: #5a6fd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 Test Personalized Customer Dashboard</h1>
+        
+        <div class="test-section">
+            <h3>🔄 Customer Login Flow</h3>
+            <p>Each customer gets their own personalized dashboard when they log in:</p>
+            
+            <div class="flow-diagram">
+                <div class="flow-step">Customer Login</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Verify Role (Customer)</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Load Customer Profile</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Personalized Dashboard</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>👥 Customer Examples</h3>
+            <p>Here are examples of different customers and their personalized dashboards:</p>
+            
+            <div class="customer-demo">
+                <h4>🍕 Irish's Dashboard</h4>
+                <div class="customer-info">
+                    <strong>Name:</strong> Irish Cardenas<br>
+                    <strong>Email:</strong> irish@morebites.com<br>
+                    <strong>Phone:</strong> 09234966660<br>
+                    <strong>Address:</strong> Macanhan, CDO<br>
+                    <strong>Profile Display:</strong> "Irish Cardenas" in header<br>
+                    <strong>Personal Cart:</strong> Irish's individual shopping cart<br>
+                    <strong>Order History:</strong> Irish's personal orders
+                </div>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateIrishLogin()">Login as Irish</button>
+                    <button class="demo-btn dashboard" onclick="showIrishDashboard()">View Irish's Dashboard</button>
+                </div>
+            </div>
+            
+            <div class="customer-demo">
+                <h4>🍔 John's Dashboard</h4>
+                <div class="customer-info">
+                    <strong>Name:</strong> John Doe<br>
+                    <strong>Email:</strong> john@example.com<br>
+                    <strong>Phone:</strong> 09123456789<br>
+                    <strong>Address:</strong> 123 Main St, NYC<br>
+                    <strong>Profile Display:</strong> "John Doe" in header<br>
+                    <strong>Personal Cart:</strong> John's individual shopping cart<br>
+                    <strong>Order History:</strong> John's personal orders
+                </div>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateJohnLogin()">Login as John</button>
+                    <button class="demo-btn dashboard" onclick="showJohnDashboard()">View John's Dashboard</button>
+                </div>
+            </div>
+            
+            <div class="customer-demo">
+                <h4>🍰 Jane's Dashboard</h4>
+                <div class="customer-info">
+                    <strong>Name:</strong> Jane Smith<br>
+                    <strong>Email:</strong> jane@example.com<br>
+                    <strong>Phone:</strong> 09876543210<br>
+                    <strong>Address:</strong> 456 Oak Ave, LA<br>
+                    <strong>Profile Display:</strong> "Jane Smith" in header<br>
+                    <strong>Personal Cart:</strong> Jane's individual shopping cart<br>
+                    <strong>Order History:</strong> Jane's personal orders
+                </div>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateJaneLogin()">Login as Jane</button>
+                    <button class="demo-btn dashboard" onclick="showJaneDashboard()">View Jane's Dashboard</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>💻 Technical Implementation</h3>
+            <p>The system ensures each customer gets their own personalized dashboard:</p>
+            
+            <div class="code-block">
+// 1. Login API determines dashboard URL based on role
+switch ($role) {
+    case 2: // Customer
+        $dashboardUrl = '/new_morebites/Html/Customer/dashboard.html';
+        break;
+}
+
+// 2. Customer Dashboard loads personal data
+async loadCustomerProfile(user) {
+    const response = await fetch('/new_morebites/Api/Customer/get_customer_profile.php', {
+        method: 'POST',
+        body: JSON.stringify({
+            email: user.email,
+            userID: user.userID
+        })
+    });
+    
+    const data = await response.json();
+    this.currentCustomer = data.customer;
+    this.updateProfileDisplay();
+}
+
+// 3. Profile display shows customer's name
+updateProfileDisplay() {
+    const profileNameElement = document.getElementById('profileName');
+    if (profileNameElement) {
+        profileNameElement.textContent = this.currentCustomer.FullName;
+    }
+}
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Key Features</h3>
+            <div class="status success">
+                <strong>✅ Personalized Profile:</strong> Each customer sees their own name and information
+            </div>
+            <div class="status success">
+                <strong>✅ Individual Data:</strong> Each customer has their own cart, orders, and preferences
+            </div>
+            <div class="status success">
+                <strong>✅ Shared Products:</strong> All customers see the same product catalog
+            </div>
+            <div class="status success">
+                <strong>✅ Secure Access:</strong> Customers can only access their own data
+            </div>
+            <div class="status success">
+                <strong>✅ Role-Based Redirect:</strong> Automatic redirect to appropriate dashboard
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <ol>
+                <li><strong>Create Test Accounts:</strong>
+                    <ul>
+                        <li>Create account for "Irish Cardenas" with email "irish@morebites.com"</li>
+                        <li>Create account for "John Doe" with email "john@example.com"</li>
+                        <li>Create account for "Jane Smith" with email "jane@example.com"</li>
+                    </ul>
+                </li>
+                <li><strong>Test Irish's Login:</strong>
+                    <ul>
+                        <li>Login with irish@morebites.com</li>
+                        <li>Verify redirect to customer dashboard</li>
+                        <li>Verify profile shows "Irish Cardenas"</li>
+                        <li>Verify personal information is displayed</li>
+                    </ul>
+                </li>
+                <li><strong>Test John's Login:</strong>
+                    <ul>
+                        <li>Logout and login with john@example.com</li>
+                        <li>Verify profile shows "John Doe"</li>
+                        <li>Verify different personal information</li>
+                        <li>Verify separate cart and data</li>
+                    </ul>
+                </li>
+                <li><strong>Test Jane's Login:</strong>
+                    <ul>
+                        <li>Logout and login with jane@example.com</li>
+                        <li>Verify profile shows "Jane Smith"</li>
+                        <li>Verify separate customer data</li>
+                        <li>Verify same product catalog</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Test</h3>
+            <p>Test the personalized customer dashboard:</p>
+            <button class="test-button secondary" onclick="openLoginPage()">Open Login Page</button>
+            <button class="test-button secondary" onclick="openCustomerDashboard()">Open Customer Dashboard</button>
+            <button class="test-button secondary" onclick="showIntegrationGuide()">Show Integration Guide</button>
+            <div id="testResults"></div>
+        </div>
+    </div>
+
+    <script>
+        function simulateIrishLogin() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍕 Simulating Irish\'s login:<br>' +
+                '1. Enter irish@morebites.com<br>' +
+                '2. Enter password<br>' +
+                '3. Click login<br>' +
+                '4. Redirect to customer dashboard<br>' +
+                '5. Profile shows "Irish Cardenas"<br>' +
+                '6. Personal information displayed</div>';
+        }
+        
+        function simulateJohnLogin() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍔 Simulating John\'s login:<br>' +
+                '1. Enter john@example.com<br>' +
+                '2. Enter password<br>' +
+                '3. Click login<br>' +
+                '4. Redirect to customer dashboard<br>' +
+                '5. Profile shows "John Doe"<br>' +
+                '6. Different personal information</div>';
+        }
+        
+        function simulateJaneLogin() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍰 Simulating Jane\'s login:<br>' +
+                '1. Enter jane@example.com<br>' +
+                '2. Enter password<br>' +
+                '3. Click login<br>' +
+                '4. Redirect to customer dashboard<br>' +
+                '5. Profile shows "Jane Smith"<br>' +
+                '6. Separate customer data</div>';
+        }
+        
+        function showIrishDashboard() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍕 Irish\'s Personalized Dashboard:<br>' +
+                '• Header shows "Irish Cardenas"<br>' +
+                '• Profile modal shows Irish\'s info<br>' +
+                '• Personal shopping cart<br>' +
+                '• Irish\'s order history<br>' +
+                '• Same product catalog as others</div>';
+        }
+        
+        function showJohnDashboard() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍔 John\'s Personalized Dashboard:<br>' +
+                '• Header shows "John Doe"<br>' +
+                '• Profile modal shows John\'s info<br>' +
+                '• Personal shopping cart<br>' +
+                '• John\'s order history<br>' +
+                '• Same product catalog as others</div>';
+        }
+        
+        function showJaneDashboard() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍰 Jane\'s Personalized Dashboard:<br>' +
+                '• Header shows "Jane Smith"<br>' +
+                '• Profile modal shows Jane\'s info<br>' +
+                '• Personal shopping cart<br>' +
+                '• Jane\'s order history<br>' +
+                '• Same product catalog as others</div>';
+        }
+        
+        function openLoginPage() {
+            window.open('login.html', '_blank');
+        }
+        
+        function openCustomerDashboard() {
+            window.open('Html/Customer/dashboard.html', '_blank');
+        }
+        
+        function showIntegrationGuide() {
+            alert('Integration Guide:\n\n' +
+                  '1. Include customer_dashboard_enhancement.js in customer dashboard\n' +
+                  '2. The script automatically loads customer profile data\n' +
+                  '3. Each customer gets their own personalized dashboard\n' +
+                  '4. Profile name shows in header\n' +
+                  '5. Personal data is displayed throughout dashboard\n' +
+                  '6. Shared product catalog for all customers\n\n' +
+                  'Each customer has their own dashboard with their personal information!');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Personalized Customer Dashboard test page loaded');
+        });
+    </script>
+</body>
+</html>

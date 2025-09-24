@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Customer Name Fix - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .demo-section {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .demo-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .demo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .demo-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .demo-btn.login {
+            background: #28a745;
+            color: white;
+        }
+        
+        .demo-btn.login:hover {
+            background: #1e7e34;
+        }
+        
+        .demo-btn.dashboard {
+            background: #667eea;
+            color: white;
+        }
+        
+        .demo-btn.dashboard:hover {
+            background: #5a6fd8;
+        }
+        
+        .demo-btn.test {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .demo-btn.test:hover {
+            background: #e0a800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Customer Name Fix</h1>
+        
+        <div class="test-section">
+            <h3>🐛 Issue Fixed</h3>
+            <p>The customer dashboard was showing "John Doe" instead of the actual logged-in user's name. This has been fixed!</p>
+            
+            <div class="status success">
+                <strong>✅ Fixed:</strong> Customer dashboard now shows the actual logged-in user's name
+            </div>
+            <div class="status success">
+                <strong>✅ Enhanced:</strong> Added fallback to use login data if customer profile API fails
+            </div>
+            <div class="status success">
+                <strong>✅ Improved:</strong> Better error handling and logging for debugging
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 What Was Fixed</h3>
+            <p>The issue was in the customer dashboard's data loading:</p>
+            
+            <div class="status info">
+                <strong>Problem:</strong> Dashboard was looking for 'morebites_customer' but login stores 'morebites_user'
+            </div>
+            <div class="status info">
+                <strong>Solution:</strong> Updated loadCustomerFromStorage() to check both storage keys
+            </div>
+            <div class="status info">
+                <strong>Enhancement:</strong> Added customer_dashboard_enhancement.js for better personalization
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Test Different Accounts</h3>
+            <p>Test with different customer accounts to verify personalization:</p>
+            
+            <div class="demo-section">
+                <h4>🍕 Test Irish's Account</h4>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateIrishLogin()">Login as Irish</button>
+                    <button class="demo-btn dashboard" onclick="openDashboard()">Open Dashboard</button>
+                    <button class="demo-btn test" onclick="testIrishName()">Test Name Display</button>
+                </div>
+            </div>
+            
+            <div class="demo-section">
+                <h4>🍔 Test John's Account</h4>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateJohnLogin()">Login as John</button>
+                    <button class="demo-btn dashboard" onclick="openDashboard()">Open Dashboard</button>
+                    <button class="demo-btn test" onclick="testJohnName()">Test Name Display</button>
+                </div>
+            </div>
+            
+            <div class="demo-section">
+                <h4>🍰 Test Jane's Account</h4>
+                <div class="demo-actions">
+                    <button class="demo-btn login" onclick="simulateJaneLogin()">Login as Jane</button>
+                    <button class="demo-btn dashboard" onclick="openDashboard()">Open Dashboard</button>
+                    <button class="demo-btn test" onclick="testJaneName()">Test Name Display</button>
+                </div>
+            </div>
+            
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <ol>
+                <li><strong>Clear Browser Data:</strong> Clear localStorage and sessionStorage</li>
+                <li><strong>Login with Irish:</strong> Use irish@morebites.com (or your test account)</li>
+                <li><strong>Check Dashboard:</strong> Verify profile shows "Irish" (or actual name)</li>
+                <li><strong>Logout and Login with Different Account:</strong> Use another email</li>
+                <li><strong>Check Dashboard Again:</strong> Verify profile shows different name</li>
+                <li><strong>Test Multiple Accounts:</strong> Repeat with different accounts</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Expected Results</h3>
+            <div class="status success">
+                <strong>✅ Irish's Login:</strong> Dashboard shows "Irish" (or actual name) in profile
+            </div>
+            <div class="status success">
+                <strong>✅ John's Login:</strong> Dashboard shows "John" (or actual name) in profile
+            </div>
+            <div class="status success">
+                <strong>✅ Jane's Login:</strong> Dashboard shows "Jane" (or actual name) in profile
+            </div>
+            <div class="status success">
+                <strong>✅ No More "John Doe":</strong> Default name no longer appears</div>
+            <div class="status success">
+                <strong>✅ Real-time Updates:</strong> Name changes immediately after login</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Test</h3>
+            <p>Test the customer name fix:</p>
+            <button class="test-button secondary" onclick="openLoginPage()">Open Login Page</button>
+            <button class="test-button secondary" onclick="openCustomerDashboard()">Open Customer Dashboard</button>
+            <button class="test-button secondary" onclick="clearStorage()">Clear Storage & Test</button>
+        </div>
+    </div>
+
+    <script>
+        function simulateIrishLogin() {
+            // Simulate Irish's login data
+            const irishData = {
+                userID: 1,
+                fullName: 'Irish Cardenas',
+                email: 'irish@morebites.com',
+                roleID: 2
+            };
+            
+            localStorage.setItem('morebites_user', JSON.stringify(irishData));
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍕 Simulated Irish\'s login data stored in localStorage<br>' +
+                'Name: Irish Cardenas<br>' +
+                'Email: irish@morebites.com<br>' +
+                'Role: Customer (2)</div>';
+        }
+        
+        function simulateJohnLogin() {
+            // Simulate John's login data
+            const johnData = {
+                userID: 2,
+                fullName: 'John Doe',
+                email: 'john@example.com',
+                roleID: 2
+            };
+            
+            localStorage.setItem('morebites_user', JSON.stringify(johnData));
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍔 Simulated John\'s login data stored in localStorage<br>' +
+                'Name: John Doe<br>' +
+                'Email: john@example.com<br>' +
+                'Role: Customer (2)</div>';
+        }
+        
+        function simulateJaneLogin() {
+            // Simulate Jane's login data
+            const janeData = {
+                userID: 3,
+                fullName: 'Jane Smith',
+                email: 'jane@example.com',
+                roleID: 2
+            };
+            
+            localStorage.setItem('morebites_user', JSON.stringify(janeData));
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">🍰 Simulated Jane\'s login data stored in localStorage<br>' +
+                'Name: Jane Smith<br>' +
+                'Email: jane@example.com<br>' +
+                'Role: Customer (2)</div>';
+        }
+        
+        function testIrishName() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status success">🍕 Irish\'s Dashboard Test:<br>' +
+                '• Profile should show "Irish Cardenas"<br>' +
+                '• Not "John Doe" or "Guest"<br>' +
+                '• Personal information displayed<br>' +
+                '• Individual cart and data</div>';
+        }
+        
+        function testJohnName() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status success">🍔 John\'s Dashboard Test:<br>' +
+                '• Profile should show "John Doe"<br>' +
+                '• Not "Guest" or other names<br>' +
+                '• Personal information displayed<br>' +
+                '• Individual cart and data</div>';
+        }
+        
+        function testJaneName() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status success">🍰 Jane\'s Dashboard Test:<br>' +
+                '• Profile should show "Jane Smith"<br>' +
+                '• Not "John Doe" or "Guest"<br>' +
+                '• Personal information displayed<br>' +
+                '• Individual cart and data</div>';
+        }
+        
+        function openLoginPage() {
+            window.open('login.html', '_blank');
+        }
+        
+        function openCustomerDashboard() {
+            window.open('Html/Customer/dashboard.html', '_blank');
+        }
+        
+        function openDashboard() {
+            window.open('Html/Customer/dashboard.html', '_blank');
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status warning">🗑️ Storage cleared!<br>' +
+                'Now test with different accounts to verify personalization works.</div>';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Customer Name Fix test page loaded');
+        });
+    </script>
+</body>
+</html>

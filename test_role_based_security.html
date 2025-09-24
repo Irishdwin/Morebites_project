@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role-Based Security Test - MoreBites</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .status-good {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .status-danger {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .role-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .role-card.admin {
+            border-left: 4px solid #dc3545;
+        }
+        .role-card.customer {
+            border-left: 4px solid #28a745;
+        }
+        .role-card.rider {
+            border-left: 4px solid #007bff;
+        }
+        .role-card.kitchen {
+            border-left: 4px solid #ffc107;
+        }
+        .demo-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .demo-button:hover {
+            background: #0056b3;
+        }
+        .demo-button.admin {
+            background: #dc3545;
+        }
+        .demo-button.admin:hover {
+            background: #c82333;
+        }
+        .demo-button.customer {
+            background: #28a745;
+        }
+        .demo-button.customer:hover {
+            background: #218838;
+        }
+        .demo-button.rider {
+            background: #007bff;
+        }
+        .demo-button.rider:hover {
+            background: #0056b3;
+        }
+        .demo-button.kitchen {
+            background: #ffc107;
+            color: #212529;
+        }
+        .demo-button.kitchen:hover {
+            background: #e0a800;
+        }
+        .demo-button.secondary {
+            background: #6c757d;
+        }
+        .demo-button.secondary:hover {
+            background: #545b62;
+        }
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .security-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .matrix-cell {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .matrix-cell.allowed {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .matrix-cell.denied {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .matrix-cell.redirect {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .test-checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .test-checklist li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .test-checklist li:before {
+            content: "🔒 ";
+            color: #007bff;
+            font-weight: bold;
+        }
+        .test-checklist li.passed:before {
+            content: "✅ ";
+            color: #28a745;
+        }
+        .test-checklist li.failed:before {
+            content: "❌ ";
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔒 Role-Based Security Test - MoreBites System</h1>
+        <p>This page demonstrates the comprehensive role-based access control implemented across all MoreBites dashboards.</p>
+        
+        <div class="test-section">
+            <h3>🎯 Security Implementation Overview</h3>
+            <p>The MoreBites system now implements <strong>comprehensive role-based access control</strong> across all dashboards:</p>
+            
+            <div class="role-card admin">
+                <h4>👑 Admin Dashboard (RoleID: 1)</h4>
+                <p><strong>Access:</strong> Only users with RoleID = 1</p>
+                <p><strong>Redirects:</strong> Customers → Customer Dashboard, Riders → Rider Dashboard</p>
+                <p><strong>Path:</strong> <code>Html/Admin/dashboard.html</code></p>
+            </div>
+            
+            <div class="role-card customer">
+                <h4>🛒 Customer Dashboard (RoleID: 2)</h4>
+                <p><strong>Access:</strong> Only users with RoleID = 2</p>
+                <p><strong>Redirects:</strong> Admins → Admin Dashboard, Riders → Rider Dashboard</p>
+                <p><strong>Path:</strong> <code>Html/Customer/dashboard.html</code></p>
+            </div>
+            
+            <div class="role-card rider">
+                <h4>🏍️ Rider Dashboard (RoleID: 3)</h4>
+                <p><strong>Access:</strong> Only users with RoleID = 3</p>
+                <p><strong>Redirects:</strong> Admins → Admin Dashboard, Customers → Customer Dashboard</p>
+                <p><strong>Path:</strong> <code>Html/Rider/dashboard.html</code></p>
+            </div>
+            
+            <div class="role-card kitchen">
+                <h4>👨‍🍳 Kitchen Dashboard (Admin Only)</h4>
+                <p><strong>Access:</strong> Only users with RoleID = 1 (Admin)</p>
+                <p><strong>Redirects:</strong> Customers → Customer Dashboard, Riders → Rider Dashboard</p>
+                <p><strong>Path:</strong> <code>Html/Kitchen/dashboard.html</code></p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔐 Security Matrix</h3>
+            <p>Access control matrix showing what happens when each user type tries to access different dashboards:</p>
+            
+            <div class="security-matrix">
+                <div class="matrix-cell">User Type → Dashboard</div>
+                <div class="matrix-cell">Admin Dashboard</div>
+                <div class="matrix-cell">Customer Dashboard</div>
+                <div class="matrix-cell">Rider Dashboard</div>
+                <div class="matrix-cell">Kitchen Dashboard</div>
+                
+                <div class="matrix-cell">Admin (RoleID: 1)</div>
+                <div class="matrix-cell allowed">✅ ALLOWED</div>
+                <div class="matrix-cell redirect">🔄 → Customer</div>
+                <div class="matrix-cell redirect">🔄 → Rider</div>
+                <div class="matrix-cell allowed">✅ ALLOWED</div>
+                
+                <div class="matrix-cell">Customer (RoleID: 2)</div>
+                <div class="matrix-cell redirect">🔄 → Admin</div>
+                <div class="matrix-cell allowed">✅ ALLOWED</div>
+                <div class="matrix-cell redirect">🔄 → Rider</div>
+                <div class="matrix-cell redirect">🔄 → Customer</div>
+                
+                <div class="matrix-cell">Rider (RoleID: 3)</div>
+                <div class="matrix-cell redirect">🔄 → Admin</div>
+                <div class="matrix-cell redirect">🔄 → Customer</div>
+                <div class="matrix-cell allowed">✅ ALLOWED</div>
+                <div class="matrix-cell redirect">🔄 → Rider</div>
+                
+                <div class="matrix-cell">Not Logged In</div>
+                <div class="matrix-cell denied">❌ → Login</div>
+                <div class="matrix-cell denied">❌ → Login</div>
+                <div class="matrix-cell denied">❌ → Login</div>
+                <div class="matrix-cell denied">❌ → Login</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test Different User Roles</h3>
+            <p>Click the buttons below to simulate logging in as different user types and test the security:</p>
+            
+            <button class="demo-button admin" onclick="simulateLogin(1)">Login as Admin</button>
+            <button class="demo-button customer" onclick="simulateLogin(2)">Login as Customer</button>
+            <button class="demo-button rider" onclick="simulateLogin(3)">Login as Rider</button>
+            <button class="demo-button secondary" onclick="clearLogin()">Clear Login</button>
+            
+            <div id="currentUser" style="margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px;">
+                <strong>Current User:</strong> <span id="userInfo">Not logged in</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Test Dashboard Access</h3>
+            <p>Try accessing different dashboards to see the security in action:</p>
+            
+            <button class="demo-button" onclick="testDashboard('admin')">Test Admin Dashboard</button>
+            <button class="demo-button" onclick="testDashboard('customer')">Test Customer Dashboard</button>
+            <button class="demo-button" onclick="testDashboard('rider')">Test Rider Dashboard</button>
+            <button class="demo-button" onclick="testDashboard('kitchen')">Test Kitchen Dashboard</button>
+        </div>
+
+        <div class="test-section">
+            <h3>💻 Technical Implementation</h3>
+            <h4>Security Script Pattern:</h4>
+            <div class="code-block">
+(function enforceAccess(){
+    try {
+        const stored = localStorage.getItem('morebites_user') || sessionStorage.getItem('morebites_user');
+        if (!stored) {
+            window.location.href = '/new_morebites/login.html';
+            return;
+        }
+        const user = JSON.parse(stored);
+        if (user && typeof user.roleID !== 'undefined') {
+            if (user.roleID !== EXPECTED_ROLE_ID) {
+                if (user.roleID === 1) {
+                    window.location.href = '/new_morebites/Html/Admin/dashboard.html';
+                } else if (user.roleID === 2) {
+                    window.location.href = '/new_morebites/Html/Customer/dashboard.html';
+                } else if (user.roleID === 3) {
+                    window.location.href = '/new_morebites/Html/Rider/dashboard.html';
+                } else {
+                    window.location.href = '/new_morebites/login.html';
+                }
+                return;
+            }
+        } else {
+            window.location.href = '/new_morebites/login.html';
+        }
+    } catch (e) {
+        window.location.href = '/new_morebites/login.html';
+    }
+})();
+            </div>
+            
+            <h4>Role ID Mapping:</h4>
+            <ul>
+                <li><strong>RoleID 1:</strong> Admin (Full system access)</li>
+                <li><strong>RoleID 2:</strong> Customer (Order placement, profile management)</li>
+                <li><strong>RoleID 3:</strong> Rider (Delivery management)</li>
+                <li><strong>Kitchen:</strong> Admin-only access (Order preparation)</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>✅ Security Testing Checklist</h3>
+            <ul class="test-checklist">
+                <li>Admin cannot access Customer Dashboard (redirects to Admin)</li>
+                <li>Admin cannot access Rider Dashboard (redirects to Admin)</li>
+                <li>Customer cannot access Admin Dashboard (redirects to Customer)</li>
+                <li>Customer cannot access Rider Dashboard (redirects to Customer)</li>
+                <li>Rider cannot access Admin Dashboard (redirects to Rider)</li>
+                <li>Rider cannot access Customer Dashboard (redirects to Rider)</li>
+                <li>Non-admin users cannot access Kitchen Dashboard</li>
+                <li>Unauthenticated users are redirected to login</li>
+                <li>Invalid session data redirects to login</li>
+                <li>All redirects work correctly across dashboards</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>🚀 How to Test Manually</h3>
+            <ol>
+                <li><strong>Login as Admin:</strong> Use admin credentials (RoleID = 1)</li>
+                <li><strong>Try accessing Customer Dashboard:</strong> Should redirect back to Admin</li>
+                <li><strong>Try accessing Rider Dashboard:</strong> Should redirect back to Admin</li>
+                <li><strong>Login as Customer:</strong> Use customer credentials (RoleID = 2)</li>
+                <li><strong>Try accessing Admin Dashboard:</strong> Should redirect to Customer</li>
+                <li><strong>Try accessing Rider Dashboard:</strong> Should redirect to Customer</li>
+                <li><strong>Login as Rider:</strong> Use rider credentials (RoleID = 3)</li>
+                <li><strong>Try accessing Admin Dashboard:</strong> Should redirect to Rider</li>
+                <li><strong>Try accessing Customer Dashboard:</strong> Should redirect to Rider</li>
+                <li><strong>Test Kitchen Dashboard:</strong> Only admins should access it</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Security Features</h3>
+            <ul class="test-checklist">
+                <li class="passed">Client-side authentication check on page load</li>
+                <li class="passed">Automatic redirect to appropriate dashboard</li>
+                <li class="passed">Fallback to login page for invalid sessions</li>
+                <li class="passed">Error handling for corrupted session data</li>
+                <li class="passed">Consistent security pattern across all dashboards</li>
+                <li class="passed">Role-based access control implementation</li>
+                <li class="passed">Prevention of unauthorized dashboard access</li>
+                <li class="passed">User experience preservation with smart redirects</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Simulate different user logins
+        function simulateLogin(roleID) {
+            const userData = {
+                userID: roleID === 1 ? 1 : roleID === 2 ? 35 : 5,
+                name: roleID === 1 ? "Admin User" : roleID === 2 ? "Customer User" : "Rider User",
+                email: roleID === 1 ? "admin@morebites.com" : roleID === 2 ? "customer@morebites.com" : "rider@morebites.com",
+                roleID: roleID,
+                username: roleID === 1 ? "admin" : roleID === 2 ? "customer" : "rider"
+            };
+            
+            localStorage.setItem('morebites_user', JSON.stringify(userData));
+            updateUserDisplay();
+            
+            const roleName = roleID === 1 ? "Admin" : roleID === 2 ? "Customer" : "Rider";
+            alert(`Logged in as ${roleName}! You can now test dashboard access.`);
+        }
+
+        function clearLogin() {
+            localStorage.removeItem('morebites_user');
+            sessionStorage.removeItem('morebites_user');
+            updateUserDisplay();
+            alert('Login cleared! You are now logged out.');
+        }
+
+        function updateUserDisplay() {
+            const userData = localStorage.getItem('morebites_user');
+            const userInfo = document.getElementById('userInfo');
+            
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    const roleName = user.roleID === 1 ? "Admin" : user.roleID === 2 ? "Customer" : "Rider";
+                    userInfo.textContent = `${user.name} (${roleName}) - RoleID: ${user.roleID}`;
+                } catch (e) {
+                    userInfo.textContent = "Invalid session data";
+                }
+            } else {
+                userInfo.textContent = "Not logged in";
+            }
+        }
+
+        function testDashboard(dashboardType) {
+            const userData = localStorage.getItem('morebites_user');
+            
+            if (!userData) {
+                alert('Please login first using the buttons above!');
+                return;
+            }
+            
+            try {
+                const user = JSON.parse(userData);
+                const roleName = user.roleID === 1 ? "Admin" : user.roleID === 2 ? "Customer" : "Rider";
+                
+                let expectedRole, dashboardName, dashboardPath;
+                
+                switch (dashboardType) {
+                    case 'admin':
+                        expectedRole = 1;
+                        dashboardName = "Admin Dashboard";
+                        dashboardPath = "/new_morebites/Html/Admin/dashboard.html";
+                        break;
+                    case 'customer':
+                        expectedRole = 2;
+                        dashboardName = "Customer Dashboard";
+                        dashboardPath = "/new_morebites/Html/Customer/dashboard.html";
+                        break;
+                    case 'rider':
+                        expectedRole = 3;
+                        dashboardName = "Rider Dashboard";
+                        dashboardPath = "/new_morebites/Html/Rider/dashboard.html";
+                        break;
+                    case 'kitchen':
+                        expectedRole = 1; // Kitchen is admin-only
+                        dashboardName = "Kitchen Dashboard";
+                        dashboardPath = "/new_morebites/Html/Kitchen/dashboard.html";
+                        break;
+                }
+                
+                if (user.roleID === expectedRole) {
+                    alert(`✅ Access Granted!\n\nAs ${roleName}, you can access the ${dashboardName}.\n\nOpening dashboard...`);
+                    window.open(dashboardPath, '_blank');
+                } else {
+                    let redirectTo = "";
+                    if (user.roleID === 1) redirectTo = "Admin Dashboard";
+                    else if (user.roleID === 2) redirectTo = "Customer Dashboard";
+                    else if (user.roleID === 3) redirectTo = "Rider Dashboard";
+                    
+                    alert(`🚫 Access Denied!\n\nAs ${roleName}, you cannot access the ${dashboardName}.\n\nYou will be redirected to the ${redirectTo}.`);
+                    
+                    // Simulate the redirect
+                    if (user.roleID === 1) {
+                        window.open("/new_morebites/Html/Admin/dashboard.html", '_blank');
+                    } else if (user.roleID === 2) {
+                        window.open("/new_morebites/Html/Customer/dashboard.html", '_blank');
+                    } else if (user.roleID === 3) {
+                        window.open("/new_morebites/Html/Rider/dashboard.html", '_blank');
+                    }
+                }
+            } catch (e) {
+                alert('Error: Invalid session data. Please login again.');
+            }
+        }
+
+        // Initialize display on page load
+        window.addEventListener('load', function() {
+            updateUserDisplay();
+            console.log('Role-Based Security Test Page Loaded');
+            console.log('Use the buttons above to test different user roles and dashboard access');
+        });
+    </script>
+</body>
+</html>

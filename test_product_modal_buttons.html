@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Product Modal Buttons - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .step {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .step h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .step ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .step li {
+            margin: 5px 0;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .demo-product {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .demo-product h4 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .demo-product p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .demo-product .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        
+        .demo-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .demo-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .demo-btn.add-to-cart {
+            background: #007bff;
+            color: white;
+        }
+        
+        .demo-btn.add-to-cart:hover {
+            background: #0056b3;
+        }
+        
+        .demo-btn.buy-now {
+            background: #28a745;
+            color: white;
+        }
+        
+        .demo-btn.buy-now:hover {
+            background: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Test Product Modal Buttons</h1>
+        
+        <div class="test-section">
+            <h3>📋 Feature Overview</h3>
+            <p>This test verifies the new product modal button behavior:</p>
+            <ul>
+                <li><strong>Add to Cart:</strong> When clicked, the modal shows only the "Add to Cart" button</li>
+                <li><strong>Buy Now:</strong> When clicked, the modal shows only the "Buy Now" button</li>
+                <li><strong>No Confusion:</strong> Users see only the action they intended to perform</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Implementation Details</h3>
+            <p>The following changes were made:</p>
+            <div class="code-block">
+// 1. Added popupAction variable to track modal state
+var popupAction = null; // 'addtocart' or 'buynow'
+
+// 2. Modified button click handlers
+function addToCart(productId) {
+    showProductPopup(productId, 'addtocart');
+}
+
+function buyNow(productId) {
+    showProductPopup(productId, 'buynow');
+}
+
+// 3. Updated showProductPopup to accept action parameter
+function showProductPopup(productId, action = 'addtocart') {
+    // ... existing code ...
+    popupAction = action;
+    updateModalButtons();
+}
+
+// 4. Added updateModalButtons function
+function updateModalButtons() {
+    const addToCartBtn = document.querySelector('.add-to-cart-btn');
+    const buyNowBtn = document.querySelector('.buy-now-btn');
+    
+    if (popupAction === 'addtocart') {
+        addToCartBtn.style.display = 'flex';
+        buyNowBtn.style.display = 'none';
+    } else if (popupAction === 'buynow') {
+        addToCartBtn.style.display = 'none';
+        buyNowBtn.style.display = 'flex';
+    }
+}
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Demo Product</h3>
+            <p>Test the button behavior with this demo product:</p>
+            <div class="demo-product">
+                <h4>🍕 Cheesy Pizza</h4>
+                <p>Delicious pizza with melted cheese and premium toppings</p>
+                <div class="price">₱150.00</div>
+                <div class="demo-actions">
+                    <button class="demo-btn add-to-cart" onclick="testAddToCart()">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                    <button class="demo-btn buy-now" onclick="testBuyNow()">
+                        <i class="fas fa-bolt"></i> Buy Now
+                    </button>
+                </div>
+            </div>
+            <div id="demoResult"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <div class="step">
+                <h4>Test 1: Add to Cart Button</h4>
+                <ol>
+                    <li>Open the customer dashboard: <code>Html/Customer/dashboard.html</code></li>
+                    <li>Find any product card</li>
+                    <li>Click the "Add to Cart" button</li>
+                    <li>Verify the modal opens with only the "Add to Cart" button visible</li>
+                    <li>Verify the "Buy Now" button is hidden</li>
+                    <li>Complete the add to cart process</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h4>Test 2: Buy Now Button</h4>
+                <ol>
+                    <li>Find any product card</li>
+                    <li>Click the "Buy Now" button</li>
+                    <li>Verify the modal opens with only the "Buy Now" button visible</li>
+                    <li>Verify the "Add to Cart" button is hidden</li>
+                    <li>Complete the buy now process</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h4>Test 3: Modal Behavior</h4>
+                <ol>
+                    <li>Test with different products (pizza, drinks, etc.)</li>
+                    <li>Verify size selection works correctly</li>
+                    <li>Verify quantity selection works correctly</li>
+                    <li>Verify the modal closes properly after action</li>
+                    <li>Test with both logged-in and guest users</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 Expected Behavior</h3>
+            <div class="code-block">
+// When "Add to Cart" is clicked:
+✅ Modal opens with product details
+✅ Only "Add to Cart" button is visible
+✅ "Buy Now" button is hidden
+✅ User can select size and quantity
+✅ Clicking "Add to Cart" adds item to cart
+✅ Modal closes and shows success message
+
+// When "Buy Now" is clicked:
+✅ Modal opens with product details
+✅ Only "Buy Now" button is visible
+✅ "Add to Cart" button is hidden
+✅ User can select size and quantity
+✅ Clicking "Buy Now" adds item to cart and redirects to checkout
+✅ Modal closes and redirects to checkout page
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Test</h3>
+            <p>Test the functionality quickly:</p>
+            <button class="test-button secondary" onclick="openDashboard()">Open Customer Dashboard</button>
+            <button class="test-button secondary" onclick="simulateModalTest()">Simulate Modal Test</button>
+        </div>
+    </div>
+
+    <script>
+        function testAddToCart() {
+            document.getElementById('demoResult').innerHTML = 
+                '<div class="status info">ℹ️ In the real dashboard, this would open the product modal with only the "Add to Cart" button visible.</div>';
+        }
+        
+        function testBuyNow() {
+            document.getElementById('demoResult').innerHTML = 
+                '<div class="status info">ℹ️ In the real dashboard, this would open the product modal with only the "Buy Now" button visible.</div>';
+        }
+        
+        function openDashboard() {
+            window.open('Html/Customer/dashboard.html', '_blank');
+        }
+        
+        function simulateModalTest() {
+            alert('Modal Test Simulation:\n\n' +
+                  '1. Add to Cart: Modal shows only "Add to Cart" button\n' +
+                  '2. Buy Now: Modal shows only "Buy Now" button\n' +
+                  '3. No confusion between actions\n' +
+                  '4. Clean, focused user experience');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Product Modal Button Test page loaded');
+        });
+    </script>
+</body>
+</html>

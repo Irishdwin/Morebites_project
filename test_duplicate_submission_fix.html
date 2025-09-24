@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Duplicate Submission Fix - MoreBites</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .test-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #c0392b;
+        }
+        
+        .test-button.secondary {
+            background: #667eea;
+        }
+        
+        .test-button.secondary:hover {
+            background: #5a6fd8;
+        }
+        
+        .console-log {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Duplicate Submission Fix</h1>
+        
+        <div class="test-section">
+            <h3>🐛 Problem Identified</h3>
+            <p>From your console logs, the signup process was being called twice:</p>
+            <div class="code-block">
+signupModule.js:586 Starting signup process for: {fullName: 'Irishdwin Cardenas', email: 'Cardenas@morebites.com', ...}
+signupModule.js:586 Starting signup process for: {fullName: 'Irishdwin Cardenas', email: 'Cardenas@morebites.com', ...}
+signupModule.js:282 Registering user with data: {fullName: 'Irishdwin Cardenas', email: 'cardenas@morebites.com', ...}
+signupModule.js:282 Registering user with data: {fullName: 'Irishdwin Cardenas', email: 'cardenas@morebites.com', ...}
+            </div>
+            <p><strong>Result:</strong> First call succeeds, second call fails with "email already registered"</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Fixes Applied</h3>
+            <p>The following fixes have been implemented:</p>
+            <div class="code-block">
+// 1. Enhanced duplicate submission prevention
+async handleSignup(event) {
+    event.preventDefault();
+    
+    // Prevent double submission - STRICT CHECK
+    if (this.isProcessing) {
+        console.log('Signup already in progress, ignoring duplicate submission');
+        return;
+    }
+    
+    // Additional check - disable form submission
+    if (this.submitButton.disabled) {
+        console.log('Submit button already disabled, ignoring submission');
+        return;
+    }
+    // ... rest of function
+}
+
+// 2. Race condition prevention in processSignup
+async processSignup(userData) {
+    // Double-check to prevent race conditions
+    if (this.isProcessing) {
+        console.log('ProcessSignup: Already processing, ignoring duplicate call');
+        return;
+    }
+    
+    this.isProcessing = true;
+    // ... rest of function
+}
+
+// 3. Prevent multiple event listeners
+setupEventListeners() {
+    // Prevent multiple event listeners
+    if (this.eventListenersAttached) {
+        console.log('Event listeners already attached, skipping');
+        return;
+    }
+    
+    this.form.addEventListener('submit', (e) => this.handleSignup(e));
+    this.eventListenersAttached = true;
+    // ... rest of function
+}
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Test the Fix</h3>
+            <p>Test the signup functionality to ensure no duplicate submissions:</p>
+            <button class="test-button secondary" onclick="openSignupPage()">Open Signup Page</button>
+            <button class="test-button secondary" onclick="simulateDoubleClick()">Simulate Double Click Test</button>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 Manual Testing Steps</h3>
+            <ol>
+                <li>Open the signup page: <code>Html/login_signup/signup.html</code></li>
+                <li>Fill in all required fields with valid data</li>
+                <li><strong>Rapidly click the "Create Account" button multiple times</strong></li>
+                <li>Verify only ONE signup request is made (check console)</li>
+                <li>Verify the button shows loading state and is disabled</li>
+                <li>Verify successful account creation</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 Expected Console Output (After Fix)</h3>
+            <p>You should see only ONE set of logs:</p>
+            <div class="code-block">
+signupModule.js:586 Starting signup process for: {fullName: 'Test User', email: 'test@example.com', ...}
+signupModule.js:282 Registering user with data: {fullName: 'Test User', email: 'test@example.com', ...}
+signupModule.js:300 Registration API Response: {success: true, message: 'Account created successfully!', data: {...}}
+signupModule.js:616 Signup successful: {userID: 65, customerID: 49, fullName: 'Test User', ...}
+            </div>
+            <p><strong>You should NOT see duplicate logs anymore!</strong></p>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Console Log Monitor</h3>
+            <p>Real-time console logs will appear here:</p>
+            <div id="consoleLogs" class="console-log"></div>
+            <button class="test-button secondary" onclick="clearConsoleLogs()">Clear Logs</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 Key Points</h3>
+            <ul>
+                <li><strong>No Account Creation with Problems:</strong> The system now prevents duplicate submissions</li>
+                <li><strong>Email Verification:</strong> Only creates account if email is truly available</li>
+                <li><strong>Single Submission:</strong> Only one signup request per form submission</li>
+                <li><strong>Proper Validation:</strong> All details must be perfect before account creation</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Override console.log to capture logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToConsoleLog(message, type = 'log') {
+            const consoleDiv = document.getElementById('consoleLogs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.style.color = type === 'error' ? '#ff6b6b' : type === 'warn' ? '#ffd93d' : '#00ff00';
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            consoleDiv.appendChild(logEntry);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToConsoleLog(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToConsoleLog(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToConsoleLog(args.join(' '), 'warn');
+        };
+        
+        function openSignupPage() {
+            window.open('Html/login_signup/signup.html', '_blank');
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status info">ℹ️ Signup page opened in new tab. Try rapidly clicking the submit button to test duplicate prevention.</div>';
+        }
+        
+        function simulateDoubleClick() {
+            document.getElementById('testResults').innerHTML = 
+                '<div class="status warning">⚠️ To test: Go to signup page and rapidly click "Create Account" multiple times. You should see only one signup request in console.</div>';
+        }
+        
+        function clearConsoleLogs() {
+            document.getElementById('consoleLogs').innerHTML = '';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            addToConsoleLog('Duplicate submission fix test page loaded.', 'log');
+            addToConsoleLog('Ready to monitor signup logs for duplicate prevention.', 'log');
+        });
+    </script>
+</body>
+</html>
